@@ -3,983 +3,491 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101522">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Class Timer 4.0</title>
 <style>
-:root{
- --bg:#f3f5f9;--panel:#fff;--panel2:#f8f9fc;--ink:#182235;
- --muted:#7b879a;--line:#e7eaf0;--accent:#5578e8;--soft:#edf1ff;
- --good:#19865b;--warn:#c18428;--bad:#c44d55;
- --shadow:0 8px 30px rgba(20,32,55,.055);--radius:17px;
-}
-[data-theme="dark"]{
- --bg:#101522;--panel:#192131;--panel2:#202a3c;--ink:#edf1fa;
- --muted:#9ba8bd;--line:#2b374b;--accent:#8ba5ff;--soft:#293657;
- --good:#55c797;--warn:#e4b45f;--bad:#f17c83;
- --shadow:0 8px 30px rgba(0,0,0,.18);
+:root {
+  --bg:#10131b; --panel:#191e29; --panel2:#202735;
+  --text:#f1f3f8; --muted:#929bad; --accent:#8b9cff;
+  --border:rgba(255,255,255,.08); --radius:18px;
+  font-family:Inter,system-ui,-apple-system,sans-serif;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+body{margin:0;background:var(--bg);color:var(--text);min-height:100vh}
 button,input,select,textarea{font:inherit}
 button{cursor:pointer}
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.app{max-width:1450px;margin:auto;padding:0 25px 55px}
-header{height:76px;display:flex;align-items:center;justify-content:space-between;gap:15px}
-.brand{display:flex;align-items:center;gap:11px;font-size:19px;font-weight:850;letter-spacing:-.6px}
-.logo{width:36px;height:36px;border-radius:12px;background:var(--accent);color:white;display:grid;place-items:center;font-size:21px}
-.header-right{display:flex;align-items:center;gap:10px}
-.icon-btn,.btn,.nav-btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:9px 13px;font-weight:650}
-.icon-btn{width:39px;height:39px;padding:0}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:white}
-.btn.soft{background:var(--soft);border-color:transparent;color:var(--accent)}
-.btn.danger{color:var(--bad)}
-nav{display:flex;gap:6px;overflow-x:auto;padding:4px 0 17px;border-bottom:1px solid var(--line)}
-.nav-btn{border:0;background:transparent;color:var(--muted);white-space:nowrap}
-.nav-btn.active{background:var(--soft);color:var(--accent)}
-main{padding-top:23px}
-.view{display:none}.view.active{display:block}
-.page-head{display:flex;justify-content:space-between;align-items:center;gap:15px;margin:5px 0 20px}
-.page-head h1{font-size:25px;letter-spacing:-.8px;margin:0}
-.page-head p{color:var(--muted);font-size:13px;margin:5px 0 0}
-.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:15px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;min-width:0}
-.card h2,.card h3{margin:0;font-size:15px;letter-spacing:-.2px}
-.card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:15px}
-.eyebrow{font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);font-weight:800}
-.muted{color:var(--muted)}
-.small{font-size:12px}
-.timer-card{grid-column:span 8;text-align:center;padding:30px 25px;background:linear-gradient(145deg,var(--panel),var(--panel2))}
-.side-stack{grid-column:span 4;display:grid;gap:15px;align-content:start}
-.full{grid-column:1/-1}.half{grid-column:span 6}.third{grid-column:span 4}
-.timer-label{display:inline-flex;gap:8px;align-items:center;padding:7px 12px;border-radius:30px;background:var(--soft);color:var(--accent);font-size:11px;font-weight:800}
-.dot{width:7px;height:7px;border-radius:50%;background:currentColor}
-#timerTitle{font-size:clamp(26px,4vw,39px);font-weight:850;letter-spacing:-1.5px;margin:16px 0 0}
-#timerValue{font-size:clamp(65px,9vw,100px);font-weight:850;letter-spacing:-5px;line-height:1.2;font-variant-numeric:tabular-nums;margin:2px 0}
-.progress{height:7px;background:var(--line);border-radius:9px;overflow:hidden;max-width:430px;margin:18px auto}
-.progress>div{height:100%;width:0;background:var(--accent);transition:width .3s}
-.timer-meta{color:var(--muted);font-size:13px}
-.timer-selects{display:flex;justify-content:center;gap:9px;margin-top:20px;flex-wrap:wrap}
-select,input,textarea{background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:9px;padding:10px}
-select{max-width:100%}
-.stat{font-size:23px;font-weight:800;margin-top:8px;letter-spacing:-.5px}
-.stat-sub{font-size:12px;color:var(--muted);margin-top:3px}
-.list{display:grid;gap:8px}
-.list-row{display:flex;align-items:center;gap:12px;padding:11px 12px;border:1px solid var(--line);border-radius:11px;min-width:0}
-.list-row.current{background:var(--soft);border-color:var(--accent)}
-.list-main{flex:1;min-width:0}
-.list-title{font-size:13px;font-weight:700;overflow-wrap:anywhere}
-.list-sub{font-size:11px;color:var(--muted);margin-top:3px}
-.list-time{font-size:11px;color:var(--muted);white-space:nowrap}
-.tag{font-size:10px;font-weight:800;border-radius:20px;padding:5px 8px;background:var(--soft);color:var(--accent)}
-.empty{padding:23px;text-align:center;color:var(--muted);font-size:13px}
-.actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
-.text-btn{border:0;background:transparent;color:var(--accent);font-size:12px;font-weight:750;padding:5px}
-.field{display:grid;gap:6px;min-width:0}
-.field label{font-size:11px;font-weight:750;color:var(--muted)}
-.field input,.field select,.field textarea{width:100%}
-.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
-.form-grid .wide{grid-column:1/-1}
-textarea{min-height:95px;resize:vertical}
-.toolbar{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
-.calendar-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:15px}
-.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
-.calendar-day-name{text-align:center;color:var(--muted);font-size:10px;font-weight:800;padding:8px 2px}
-.calendar-cell{min-height:105px;border:1px solid var(--line);border-radius:10px;padding:7px;min-width:0;background:var(--panel2)}
-.calendar-cell.today{border:2px solid var(--accent)}
-.calendar-cell.outside{opacity:.4}
-.day-number{font-size:11px;font-weight:800}
-.day-rotation{font-size:9px;color:var(--accent);margin-top:3px}
-.cal-event{font-size:9px;padding:4px 5px;margin-top:4px;border-radius:5px;background:var(--soft);color:var(--accent);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.table{width:100%;border-collapse:collapse}
-.table th{text-align:left;color:var(--muted);font-size:10px;text-transform:uppercase;padding:10px 7px}
-.table td{padding:10px 7px;border-top:1px solid var(--line);font-size:12px}
-.table input{width:100%;min-width:85px;padding:7px}
-.note-card{white-space:pre-wrap;overflow-wrap:anywhere}
-.widget-drag{cursor:grab;color:var(--muted);font-size:16px}
-.widget-hidden{display:none!important}
-#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:11px 17px;border-radius:11px;font-size:12px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
-#toast.show{opacity:1}
-dialog{border:1px solid var(--line);border-radius:18px;background:var(--panel);color:var(--ink);width:min(570px,calc(100% - 25px));padding:0;box-shadow:0 25px 90px #0004}
-dialog::backdrop{background:#10152299;backdrop-filter:blur(3px)}
-.modal-head{padding:19px 22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
-.modal-body{padding:21px}
-.modal-foot{padding:15px 21px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px}
-.checkbox-line{display:flex;align-items:center;gap:8px;font-size:12px}
-.checkbox-line input{width:auto}
-hr{border:0;border-top:1px solid var(--line);margin:18px 0}
-@media(max-width:850px){.timer-card{grid-column:1/-1}.side-stack{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr))}.third{grid-column:span 6}}
-@media(max-width:600px){
- .app{padding:0 12px 35px}header{height:65px}.brand{font-size:17px}
- .side-stack{grid-template-columns:1fr}.half,.third{grid-column:1/-1}
- .page-head{align-items:flex-start}.page-head h1{font-size:22px}
- .card{padding:15px}.calendar-cell{min-height:75px;padding:4px}
- .cal-event{font-size:8px;padding:3px}.calendar-day-name{font-size:9px}
- .form-grid{grid-template-columns:1fr}.form-grid .wide{grid-column:auto}
- .table{min-width:520px}.table-wrap{overflow:auto}
+.app{display:flex;min-height:100vh}
+.sidebar{width:230px;padding:25px 16px;background:#0c0f16;border-right:1px solid var(--border);display:flex;flex-direction:column;gap:8px;flex-shrink:0}
+.brand{font-size:19px;font-weight:800;padding:5px 12px 27px;letter-spacing:-.6px}
+.brand span{color:var(--accent)}
+.nav-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;padding:15px 12px 7px}
+.nav button{width:100%;border:0;background:transparent;color:var(--muted);text-align:left;padding:12px;border-radius:11px;margin:2px 0;display:flex;gap:12px;align-items:center}
+.nav button:hover,.nav button.active{background:var(--panel2);color:var(--text)}
+.nav button.active{box-shadow:inset 3px 0 var(--accent)}
+.sidebar-bottom{margin-top:auto;color:var(--muted);font-size:12px;padding:12px}
+main{flex:1;min-width:0;padding:34px clamp(18px,4vw,55px);max-width:1500px;margin:auto;width:100%}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:30px;gap:15px}
+h1{font-size:27px;letter-spacing:-.8px;margin:0}
+.subtitle{color:var(--muted);font-size:13px;margin-top:6px}
+.clock{color:var(--muted);font-size:13px;text-align:right}
+.page{display:none}.page.active{display:block}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:21px;min-width:0}
+.span-12{grid-column:span 12}.span-8{grid-column:span 8}.span-7{grid-column:span 7}.span-6{grid-column:span 6}.span-5{grid-column:span 5}.span-4{grid-column:span 4}
+.card-title{font-size:13px;color:var(--muted);margin-bottom:16px;font-weight:600}
+.timer-card{padding:30px;min-height:285px;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(135deg,var(--panel),var(--panel2))}
+.timer-top{display:flex;justify-content:space-between;align-items:center}
+.pill{font-size:11px;background:rgba(139,156,255,.13);color:var(--accent);padding:6px 10px;border-radius:30px}
+.period-name{font-size:clamp(25px,4vw,38px);font-weight:750;letter-spacing:-1px;margin:15px 0 4px}
+.timer{font-size:clamp(43px,7vw,65px);font-weight:750;letter-spacing:-2px;font-variant-numeric:tabular-nums}
+.timer-caption{color:var(--muted);font-size:12px}
+.progress{height:6px;background:rgba(255,255,255,.08);border-radius:20px;overflow:hidden;margin-top:20px}
+.progress div{height:100%;background:var(--accent);width:0%;transition:width .5s}
+.stat{font-size:26px;font-weight:700}.muted{color:var(--muted);font-size:12px}
+.item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+.item:last-child{border:0}
+.item-main{min-width:0}.item-name{font-size:14px;font-weight:600}.item-sub{font-size:11px;color:var(--muted);margin-top:4px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--accent);display:inline-block;margin-right:9px}
+.btn{border:1px solid var(--border);background:var(--panel2);color:var(--text);padding:9px 13px;border-radius:10px;font-size:12px}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:#10131b;border-color:transparent;font-weight:700}
+.btn.danger{color:#ff8888}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+input,select,textarea{background:var(--bg);border:1px solid var(--border);border-radius:10px;color:var(--text);padding:10px 12px;width:100%;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+textarea{resize:vertical;min-height:100px}
+.field{margin-bottom:13px}.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;gap:10px}
+.section-head h2{font-size:19px;margin:0}
+.empty{color:var(--muted);font-size:13px;padding:22px 0;text-align:center}
+.tag{font-size:10px;padding:5px 8px;background:var(--panel2);border-radius:7px;color:var(--muted)}
+.task-done .item-name{text-decoration:line-through;color:var(--muted)}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.cal-day{background:var(--panel2);border-radius:9px;min-height:75px;padding:8px;font-size:12px;cursor:pointer;border:1px solid transparent}
+.cal-day:hover,.cal-day.selected{border-color:var(--accent)}
+.cal-day.today{background:rgba(139,156,255,.14)}
+.cal-day small{display:block;color:var(--muted);margin-top:7px;overflow:hidden}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;padding:15px;z-index:5}
+.modal-bg.open{display:flex}
+.modal{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:24px;width:min(520px,100%);max-height:90vh;overflow:auto}
+.modal h2{margin:0 0 20px;font-size:20px}
+.close{float:right}
+.check{width:auto}
+.mobile-nav{display:none}
+@media(max-width:850px){
+ .sidebar{width:65px;padding:18px 7px}.brand{font-size:0;padding:8px}.brand span{font-size:19px}
+ .nav-label,.nav button span,.sidebar-bottom{display:none}.nav button{justify-content:center;font-size:18px;padding:13px 5px}
+ .span-8,.span-7,.span-6,.span-5,.span-4{grid-column:span 12}
+}
+@media(max-width:550px){
+ .app{display:block}.sidebar{position:fixed;bottom:0;left:0;right:0;width:auto;height:62px;z-index:4;flex-direction:row;justify-content:space-around;padding:5px;background:#0c0f16;border-top:1px solid var(--border);border-right:0}
+ .brand,.nav-label,.sidebar-bottom{display:none}.nav{display:flex;width:100%;justify-content:space-around}.nav button{width:auto;margin:0;padding:9px 12px}
+ main{padding:23px 15px 85px}.topbar{margin-bottom:22px}.clock{display:none}
+ .timer-card{padding:23px;min-height:260px}.form-grid{grid-template-columns:1fr}
 }
 </style>
 </head>
 <body>
 <div class="app">
-<header>
- <div class="brand"><div class="logo">◷</div>Class Timer <span class="muted small">4.0</span></div>
- <div class="header-right">
-  <span class="muted small" id="saveStatus">All changes saved</span>
-  <button class="icon-btn" id="themeQuick" title="Toggle theme">◐</button>
- </div>
-</header>
-<nav id="nav">
- <button class="nav-btn active" data-view="dashboard">Dashboard</button>
- <button class="nav-btn" data-view="calendar">Calendar</button>
- <button class="nav-btn" data-view="schedule">Schedule</button>
- <button class="nav-btn" data-view="tasks">Assignments</button>
- <button class="nav-btn" data-view="notes">Notes</button>
- <button class="nav-btn" data-view="focus">Focus</button>
- <button class="nav-btn" data-view="settings">Settings</button>
-</nav>
+<aside class="sidebar">
+ <div class="brand">CLASS <span>TIMER.</span></div>
+ <div class="nav-label">Workspace</div>
+ <nav class="nav">
+  <button class="active" data-page="dashboard">◫ <span>Dashboard</span></button>
+  <button data-page="calendar">▦ <span>Calendar</span></button>
+  <button data-page="schedule">◷ <span>Schedule</span></button>
+  <button data-page="assignments">☑ <span>Assignments</span></button>
+  <button data-page="notes">▤ <span>Notes</span></button>
+  <button data-page="focus">◎ <span>Focus</span></button>
+  <div class="nav-label">Personalize</div>
+  <button data-page="settings">⚙ <span>Settings</span></button>
+ </nav>
+ <div class="sidebar-bottom">CLASS TIMER 4.0<br>Local workspace</div>
+</aside>
 
 <main>
-<section class="view active" id="view-dashboard">
- <div class="page-head"><div><div class="eyebrow" id="welcomeEyebrow">YOUR DAY</div><h1 id="todayHeading">Today</h1><p id="todaySub">Your schedule at a glance.</p></div><button class="btn soft" onclick="showView('schedule')">Edit schedule ↗</button></div>
- <div class="grid" id="dashboardGrid">
-  <div class="card timer-card" data-widget="timer" draggable="true">
-   <div class="eyebrow">SCHOOL DAY</div>
-   <div style="margin-top:13px"><span class="timer-label"><span class="dot"></span><span id="timerStatus">Loading</span></span></div>
-   <div id="timerTitle">Loading schedule</div>
-   <div id="timerValue">--:--</div>
-   <div class="timer-meta" id="timerCaption">Time remaining</div>
-   <div class="progress"><div id="timerProgress"></div></div>
-   <div class="timer-meta" id="timerNext">—</div>
-   <div class="timer-selects">
-    <select id="dashBell"></select><select id="dashDay"></select><select id="dashProfile"></select>
+ <div class="topbar">
+  <div><h1 id="pageTitle">Dashboard</h1><div class="subtitle" id="pageSubtitle">Your school day, at a glance.</div></div>
+  <div class="clock"><div id="dateText"></div><strong id="clockText"></strong></div>
+ </div>
+
+ <section class="page active" id="dashboard">
+  <div class="grid">
+   <div class="card timer-card span-8">
+    <div class="timer-top"><span class="pill" id="dayPill">SCHEDULE</span><span class="muted" id="profileLabel">Joe</span></div>
+    <div>
+     <div class="muted" id="timerStatus">CURRENT PERIOD</div>
+     <div class="period-name" id="currentClass">No class scheduled</div>
+     <div class="muted" id="nextClass">Set up your bell schedule to begin.</div>
+    </div>
+    <div><div class="timer" id="countdown">--:--</div><div class="timer-caption" id="timerCaption">TIME REMAINING</div><div class="progress"><div id="progressBar"></div></div></div>
+   </div>
+   <div class="card span-4">
+    <div class="card-title">TODAY</div>
+    <div class="stat" id="todayDate">--</div>
+    <div class="muted" id="todayDay" style="margin-top:5px"></div>
+    <div style="height:22px"></div>
+    <div class="card-title">ROTATION</div>
+    <div class="stat" id="rotationToday">—</div>
+    <div class="muted">Today's rotation day</div>
+   </div>
+   <div class="card span-6">
+    <div class="section-head"><div class="card-title" style="margin:0">TODAY'S SCHEDULE</div><button class="btn" onclick="showPage('schedule')">Edit</button></div>
+    <div id="todaySchedule"></div>
+   </div>
+   <div class="card span-6">
+    <div class="section-head"><div class="card-title" style="margin:0">UPCOMING</div><button class="btn" onclick="showPage('calendar')">Calendar</button></div>
+    <div id="upcomingEvents"></div>
+   </div>
+   <div class="card span-6">
+    <div class="section-head"><div class="card-title" style="margin:0">ASSIGNMENTS</div><button class="btn" onclick="showPage('assignments')">View all</button></div>
+    <div id="dashboardTasks"></div>
+   </div>
+   <div class="card span-6">
+    <div class="section-head"><div class="card-title" style="margin:0">QUICK NOTES</div><button class="btn" onclick="showPage('notes')">Open notes</button></div>
+    <div id="dashboardNotes"></div>
    </div>
   </div>
-  <div class="side-stack" data-widget="stats" draggable="true">
-   <div class="card"><div class="eyebrow">CURRENT CLASS</div><div class="stat" id="statCurrent">—</div><div class="stat-sub" id="statCurrentTime">—</div></div>
-   <div class="card"><div class="eyebrow">NEXT UP</div><div class="stat" id="statNext">—</div><div class="stat-sub" id="statNextTime">—</div></div>
-   <div class="card"><div class="eyebrow">UPCOMING EVENTS</div><div class="stat" id="statEvents">0</div><div class="stat-sub">Scheduled events</div></div>
-   <div class="card"><div class="eyebrow">OPEN ASSIGNMENTS</div><div class="stat" id="statTasks">0</div><div class="stat-sub">Incomplete tasks</div></div>
-  </div>
-  <div class="card half" data-widget="today" draggable="true">
-   <div class="card-head"><h2>Today's schedule</h2><span class="muted small" id="scheduleLabel"></span></div>
-   <div class="list" id="todayList"></div>
-  </div>
-  <div class="card half" data-widget="upcoming" draggable="true">
-   <div class="card-head"><h2>Coming up</h2><button class="text-btn" onclick="showView('calendar')">Calendar →</button></div>
-   <div class="list" id="upcomingList"></div>
-  </div>
-  <div class="card half" data-widget="tasks" draggable="true">
-   <div class="card-head"><h2>Assignments</h2><button class="text-btn" onclick="showView('tasks')">View all →</button></div>
-   <div class="list" id="dashboardTasks"></div>
-  </div>
-  <div class="card half" data-widget="quicknote" draggable="true">
-   <div class="card-head"><h2>Quick notes</h2><button class="text-btn" onclick="showView('notes')">All notes →</button></div>
-   <textarea id="quickNote" placeholder="Write something down..."></textarea>
-  </div>
- </div>
-</section>
+ </section>
 
-<section class="view" id="view-calendar">
- <div class="page-head"><div><div class="eyebrow">PLAN AHEAD</div><h1>Calendar</h1><p>Events, activities, and your school rotation.</p></div><button class="btn primary" onclick="eventModal()">+ Add event</button></div>
- <div class="card">
-  <div class="calendar-head"><div class="actions"><button class="btn" id="prevMonth">←</button><button class="btn" id="todayMonth">Today</button><button class="btn" id="nextMonth">→</button></div><h2 id="monthTitle"></h2><select id="calendarMode"><option value="month">Month</option><option value="week">Week</option></select></div>
-  <div class="calendar-grid" id="calendarGrid"></div>
-  <hr><div class="card-head"><h2 id="selectedDateTitle">Selected date</h2><button class="btn soft" onclick="eventModal(null,selectedDate)">+ Add here</button></div>
-  <div class="list" id="selectedDateEvents"></div>
- </div>
-</section>
-
-<section class="view" id="view-schedule">
- <div class="page-head"><div><div class="eyebrow">YOUR SCHOOL DAY</div><h1>Schedule settings</h1><p>Manage profiles, periods, bell schedules, and rotation.</p></div></div>
- <div class="card">
-  <div class="card-head"><h2>Class profiles</h2><div class="actions"><select id="profileEditorSelect"></select><button class="btn soft" onclick="addProfile()">+ Profile</button></div></div>
-  <div class="table-wrap"><table class="table"><thead><tr><th>Period</th><th>Class / teacher</th></tr></thead><tbody id="profileTable"></tbody></table></div>
-  <div class="actions" style="margin-top:13px"><button class="btn primary" onclick="saveProfile()">Save classes</button><button class="btn danger" onclick="deleteProfile()">Delete profile</button></div>
- </div>
- <div class="card" style="margin-top:15px">
-  <div class="card-head"><h2>Bell schedules</h2><div class="actions"><select id="bellEditorSelect"></select><button class="btn soft" onclick="addBell()">+ Schedule</button></div></div>
-  <div class="table-wrap"><table class="table"><thead><tr><th>Block name</th><th>Start</th><th>End</th><th></th></tr></thead><tbody id="bellTable"></tbody></table></div>
-  <div class="actions" style="margin-top:13px"><button class="btn soft" onclick="addPeriod()">+ Add block</button><button class="btn primary" onclick="saveBell()">Save bell schedule</button><button class="btn danger" onclick="deleteBell()">Delete schedule</button></div>
-  <p class="small muted">Use the exact name "Lunch" for a lunch block that does not consume a rotation period.</p>
- </div>
- <div class="card" style="margin-top:15px">
-  <div class="card-head"><h2>Rotation system</h2><button class="btn soft" onclick="addRotationDay()">+ Rotation day</button></div>
-  <div class="form-grid">
-   <div class="field"><label>ROTATION DAY</label><select id="rotationEditorSelect"></select></div>
-   <div class="field"><label>KNOWN ANCHOR DATE</label><input type="date" id="anchorDate"></div>
-   <div class="field"><label>ROTATION DAY ON ANCHOR DATE</label><select id="anchorDay"></select></div>
-   <div class="field"><label>SCHOOL WEEKDAYS</label><div id="weekdayChecks" class="actions"></div></div>
+ <section class="page" id="calendar">
+  <div class="card">
+   <div class="section-head"><h2 id="monthTitle">Calendar</h2><div class="actions"><button class="btn" onclick="changeMonth(-1)">←</button><button class="btn" onclick="changeMonth(1)">→</button><button class="btn primary" onclick="openEvent()">+ Event</button></div></div>
+   <div class="calendar" id="calendarGrid"></div>
   </div>
-  <div id="rotationPeriods" class="actions" style="margin-top:16px"></div>
-  <div class="actions" style="margin-top:15px"><button class="btn primary" onclick="saveRotation()">Save rotation</button><button class="btn danger" onclick="deleteRotationDay()">Delete day</button></div>
-  <hr>
-  <div class="card-head"><h2>School-day exceptions</h2><button class="btn soft" onclick="addException()">+ Add exception</button></div>
-  <div class="list" id="exceptionList"></div>
-  <p class="small muted">Mark holidays or non-school dates so the automatic rotation skips them. You can also assign a one-day rotation override.</p>
- </div>
-</section>
+  <div class="card" style="margin-top:16px"><div class="section-head"><h2 id="selectedDateTitle">Selected date</h2><button class="btn" onclick="openEvent()">+ Add event</button></div><div id="selectedEvents"></div></div>
+ </section>
 
-<section class="view" id="view-tasks">
- <div class="page-head"><div><div class="eyebrow">STAY ON TRACK</div><h1>Assignments</h1><p>Keep track of schoolwork and other tasks.</p></div><button class="btn primary" onclick="taskModal()">+ Add assignment</button></div>
- <div class="toolbar" style="margin-bottom:14px"><select id="taskFilter"><option value="open">Incomplete</option><option value="all">All assignments</option><option value="done">Completed</option></select><select id="taskSort"><option value="due">Due date</option><option value="created">Recently added</option></select></div>
- <div class="card"><div class="list" id="taskList"></div></div>
-</section>
-
-<section class="view" id="view-notes">
- <div class="page-head"><div><div class="eyebrow">YOUR SPACE</div><h1>Notes</h1><p>Ideas, reminders, and anything worth keeping.</p></div><button class="btn primary" onclick="noteModal()">+ New note</button></div>
- <div class="grid" id="notesGrid"></div>
-</section>
-
-<section class="view" id="view-focus">
- <div class="page-head"><div><div class="eyebrow">MAKE SOME PROGRESS</div><h1>Focus timer</h1><p>A simple timer for focused work and breaks.</p></div></div>
- <div class="card" style="max-width:650px;margin:auto;text-align:center;padding:40px 20px">
-  <div class="timer-label" id="focusStatus">READY TO FOCUS</div>
-  <div id="focusValue" style="font-size:clamp(75px,13vw,115px);font-weight:850;letter-spacing:-6px;margin:18px 0;font-variant-numeric:tabular-nums">25:00</div>
-  <div class="actions" style="justify-content:center"><button class="btn primary" id="focusStart">Start</button><button class="btn" id="focusReset">Reset</button></div>
-  <hr>
-  <div class="form-grid" style="max-width:400px;margin:auto">
-   <div class="field"><label>FOCUS MINUTES</label><input id="focusMinutes" type="number" min="1" max="240" value="25"></div>
-   <div class="field"><label>BREAK MINUTES</label><input id="breakMinutes" type="number" min="1" max="90" value="5"></div>
+ <section class="page" id="schedule">
+  <div class="card">
+   <div class="section-head"><h2>Bell schedule</h2><div class="actions"><select id="bellSelect" onchange="renderSchedule()" style="width:auto"></select><button class="btn primary" onclick="openBell()">+ New schedule</button></div></div>
+   <div class="form-grid">
+    <div class="field"><label>Active profile</label><select id="profileSelect" onchange="setProfile(this.value)"></select></div>
+    <div class="field"><label>Today's rotation day</label><select id="rotationSelect" onchange="setRotation(this.value)"></select></div>
+   </div>
+   <div id="scheduleList"></div>
+   <div class="actions" style="margin-top:15px"><button class="btn primary" onclick="openPeriod()">+ Add period</button><button class="btn" onclick="openProfile()">Manage profiles</button></div>
   </div>
- </div>
-</section>
+  <div class="card" style="margin-top:16px">
+   <div class="section-head"><h2>Rotation settings</h2></div>
+   <div class="form-grid">
+    <div class="field"><label>Rotation sequence (comma-separated)</label><input id="rotationSequence" placeholder="A, B, C, D, E, F, G"></div>
+    <div class="field"><label>Anchor date</label><input type="date" id="anchorDate"></div>
+   </div>
+   <button class="btn primary" onclick="saveRotation()">Save rotation settings</button>
+   <p class="muted">The anchor date represents the first day in your rotation sequence. Weekends are skipped. Add holidays and exceptions in a future update.</p>
+  </div>
+ </section>
 
-<section class="view" id="view-settings">
- <div class="page-head"><div><div class="eyebrow">MAKE IT YOURS</div><h1>Settings</h1><p>Appearance, dashboard, and your application data.</p></div></div>
- <div class="card">
-  <h2>Appearance</h2><div class="form-grid" style="margin-top:15px">
-   <div class="field"><label>THEME</label><select id="themeSelect"><option value="light">Light</option><option value="dark">Dark</option></select></div>
-   <div class="field"><label>ACCENT COLOR</label><input type="color" id="accentColor" value="#5578e8"></div>
+ <section class="page" id="assignments">
+  <div class="card">
+   <div class="section-head"><h2>Assignments</h2><button class="btn primary" onclick="openTask()">+ Assignment</button></div>
+   <div class="actions" style="margin-bottom:15px"><select id="taskFilter" onchange="renderTasks()" style="width:auto"><option value="all">All assignments</option><option value="active">Incomplete</option><option value="done">Completed</option></select></div>
+   <div id="taskList"></div>
   </div>
- </div>
- <div class="card" style="margin-top:15px">
-  <h2>Dashboard widgets</h2><p class="small muted">Rearrange widgets by dragging them on the dashboard. Toggle their visibility here.</p>
-  <div id="widgetSettings" class="list" style="margin-top:12px"></div>
-  <button class="btn soft" style="margin-top:12px" onclick="resetWidgets()">Restore default layout</button>
- </div>
- <div class="card" style="margin-top:15px">
-  <h2>Data management</h2><p class="small muted">Your information is saved in this browser. Export backups regularly if you want to move devices.</p>
-  <div class="actions" style="margin-top:15px">
-   <button class="btn primary" onclick="exportBackup()">Export backup JSON</button>
-   <button class="btn" onclick="$('backupInput').click()">Import backup</button>
-   <button class="btn" onclick="exportDataJS()">Download data.js</button>
-   <button class="btn" onclick="$('icsInput').click()">Import ICS</button>
-   <button class="btn" onclick="exportICS()">Export ICS</button>
-   <button class="btn" onclick="$('legacyInput').click()">Import 3.0 schedule.js</button>
-   <button class="btn danger" onclick="resetApp()">Reset application</button>
+ </section>
+
+ <section class="page" id="notes">
+  <div class="card">
+   <div class="section-head"><h2>Notes</h2><button class="btn primary" onclick="openNote()">+ New note</button></div>
+   <div id="notesList"></div>
   </div>
-  <input hidden type="file" id="backupInput" accept=".json,application/json">
-  <input hidden type="file" id="icsInput" accept=".ics,text/calendar">
-  <input hidden type="file" id="legacyInput" accept=".js,text/javascript">
- </div>
- <div class="card" style="margin-top:15px">
-  <h2>About</h2><p class="small muted">Class Timer 4.0 · Local-first school dashboard. No account or cloud service required.</p>
-  <div class="small muted" id="storageInfo"></div>
- </div>
-</section>
+ </section>
+
+ <section class="page" id="focus">
+  <div class="card" style="max-width:650px;margin:auto;text-align:center;padding:35px">
+   <div class="card-title">FOCUS SESSION</div>
+   <div class="timer" id="focusClock" style="font-size:75px;margin:25px 0">25:00</div>
+   <div class="muted" id="focusStatus">Ready when you are.</div>
+   <div class="field" style="max-width:200px;margin:25px auto"><label>Duration (minutes)</label><input type="number" id="focusMinutes" value="25" min="1" max="240"></div>
+   <div class="actions" style="justify-content:center"><button class="btn primary" id="focusStart" onclick="toggleFocus()">Start</button><button class="btn" onclick="resetFocus()">Reset</button></div>
+  </div>
+ </section>
+
+ <section class="page" id="settings">
+  <div class="grid">
+   <div class="card span-6">
+    <h2>Appearance</h2>
+    <div class="field"><label>Theme</label><select id="themeSelect" onchange="setTheme(this.value)"><option value="dark">Dark</option><option value="light">Light</option></select></div>
+    <div class="field"><label>Accent color</label><input type="color" id="accentInput" value="#8b9cff" onchange="setAccent(this.value)"></div>
+   </div>
+   <div class="card span-6">
+    <h2>Data and backups</h2>
+    <p class="muted">Your data is stored locally in this browser. Export a backup regularly.</p>
+    <div class="actions"><button class="btn primary" onclick="exportBackup()">Export JSON backup</button><button class="btn" onclick="exportDataJS()">Export data.js</button></div>
+    <div class="field" style="margin-top:18px"><label>Import backup or data.js</label><input type="file" id="importFile" accept=".json,.js,application/json,text/javascript" onchange="importBackup(event)"></div>
+    <button class="btn danger" onclick="resetData()">Reset all app data</button>
+   </div>
+   <div class="card span-12">
+    <h2>Storage</h2><div class="muted" id="storageStatus">Changes are saved automatically.</div>
+    <p class="muted">This app does not send your schedule, notes, or assignments to a server. Browser data can be cleared if you clear site data, so keep backups.</p>
+   </div>
+  </div>
+ </section>
 </main>
 </div>
 
-<dialog id="modal">
- <form id="modalForm">
-  <div class="modal-head"><strong id="modalTitle">Edit</strong><button type="button" class="icon-btn" onclick="closeModal()">×</button></div>
-  <div class="modal-body" id="modalBody"></div>
-  <div class="modal-foot"><button type="button" class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" type="submit">Save</button></div>
- </form>
-</dialog>
-<div id="toast"></div>
+<div class="modal-bg" id="modalBg" onclick="if(event.target===this)closeModal()">
+ <div class="modal"><button class="btn close" onclick="closeModal()">✕</button><div id="modalContent"></div></div>
+</div>
 
 <script>
-"use strict";
-
-/* =========================================================
-   CLASS TIMER 4.0 — DATA MODEL AND STORAGE
-========================================================= */
-
-const DEFAULT_DATA={
- version:4,
- settings:{theme:"light",accent:"#5578e8",activeProfile:"Joe",activeBell:"regular",manualDay:"",manualDate:"",anchorDate:"2026-12-14",anchorDay:"A",weekdays:[1,2,3,4,5],widgetOrder:["timer","stats","today","upcoming","tasks","quicknote"],hiddenWidgets:[]},
- profiles:{Joe:{classes:{"1":"History","2":"English","3":"Lab Physics","4":"Web Design","5":"Health","6":"Algebra","7":"Financial Literacy"}}},
- bellSchedules:{
-  regular:[{name:"Block 1",start:"08:24",end:"09:31"},{name:"Block 2",start:"09:36",end:"10:43"},{name:"Block 3",start:"10:48",end:"11:55"},{name:"Lunch",start:"12:00",end:"12:35"},{name:"Block 4",start:"12:41",end:"13:48"},{name:"Block 5",start:"13:53",end:"15:00"}],
-  early:[{name:"Block 1",start:"08:24",end:"09:14"},{name:"Block 2",start:"09:19",end:"10:09"},{name:"Block 3",start:"10:14",end:"11:04"},{name:"Lunch",start:"11:09",end:"11:39"},{name:"Block 4",start:"11:44",end:"12:34"},{name:"Block 5",start:"12:39",end:"13:29"}]
- },
- rotations:{A:[1,2,3,5,6],B:[4,1,2,7,5],C:[3,4,1,6,7],D:[2,3,4,5,6],E:[1,2,3,7,5],F:[4,1,2,6,7],G:[3,4,7,5,6]},
- exceptions:[],
- events:[],
- categories:[{name:"School",color:"#5578e8"},{name:"Sports",color:"#19865b"},{name:"Clubs",color:"#a16bc7"},{name:"Personal",color:"#c18428"},{name:"Appointments",color:"#c44d55"},{name:"Other",color:"#7b879a"}],
- tasks:[],notes:[],quickNote:""
+const KEY="classTimer4Data";
+const defaults={
+ version:4, profile:"Joe",
+ profiles:{Joe:{classes:{}}},
+ bells:{Regular:[
+  {name:"Period 1",start:"08:00",end:"08:45"},
+  {name:"Period 2",start:"08:49",end:"09:34"},
+  {name:"Period 3",start:"09:38",end:"10:23"},
+  {name:"Period 4",start:"10:27",end:"11:12"},
+  {name:"Lunch",start:"11:12",end:"11:42"},
+  {name:"Period 5",start:"11:46",end:"12:31"},
+  {name:"Period 6",start:"12:35",end:"13:20"},
+  {name:"Period 7",start:"13:24",end:"14:09"}
+ ]},
+ activeBell:"Regular",rotation:["A","B","C","D","E","F","G"],
+ anchorDate:new Date().toISOString().slice(0,10),anchorIndex:0,
+ rotationOverride:{},events:[],tasks:[],notes:[],
+ theme:"dark",accent:"#8b9cff"
 };
+let data=loadData(),calDate=new Date(),selectedDate=new Date().toISOString().slice(0,10);
+let focusEnd=0,focusRemaining=1500,focusRunning=false;
 
-let data=structuredClone(DEFAULT_DATA);
-let db=null;
-let saveTimer=null;
-let selectedDate=isoDate(new Date());
-let calendarCursor=new Date(new Date().getFullYear(),new Date().getMonth(),1);
-let focus={running:false,mode:"focus",end:0,remaining:1500};
-let dragWidget=null;
-const $=id=>document.getElementById(id);
-const uid=()=>crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);
-const clone=o=>JSON.parse(JSON.stringify(o));
-const escapeHTML=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const isoDate=d=>{const x=new Date(d);return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${String(x.getDate()).padStart(2,"0")}`};
-const parseDate=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
-const dateLabel=s=>parseDate(s).toLocaleDateString([],{weekday:"long",month:"long",day:"numeric"});
-const timeLabel=s=>{if(!s)return "";const [h,m]=s.split(":").map(Number);return new Date(2000,0,1,h,m).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})};
-const minutes=s=>{const [h,m]=s.split(":").map(Number);return h*60+m};
-const fmtDuration=n=>{n=Math.max(0,Math.floor(n));return `${Math.floor(n/60)}:${String(n%60).padStart(2,"0")}`};
-
-function toast(message){
- const el=$("toast");el.textContent=message;el.classList.add("show");
- clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("show"),2400);
+function loadData(){
+ try{return {...structuredClone(defaults),...JSON.parse(localStorage.getItem(KEY)||"{}")}}
+ catch(e){return structuredClone(defaults)}
 }
-
-async function initStorage(){
- try{
-  db=await new Promise((resolve,reject)=>{
-   const req=indexedDB.open("ClassTimer4",1);
-   req.onupgradeneeded=()=>req.result.createObjectStore("state");
-   req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
-  });
-  const saved=await new Promise((resolve,reject)=>{
-   const req=db.transaction("state","readonly").objectStore("state").get("app");
-   req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
-  });
-  if(saved)data=mergeDefaults(saved);
-  else{
-   const legacy=localStorage.getItem("classTimer4");
-   if(legacy){try{data=mergeDefaults(JSON.parse(legacy))}catch{}}
-  }
- }catch(e){
-  try{const saved=localStorage.getItem("classTimer4");if(saved)data=mergeDefaults(JSON.parse(saved))}catch{}
- }
-}
-
-function mergeDefaults(saved){
- const out=clone(DEFAULT_DATA);
- for(const k of Object.keys(saved||{}))out[k]=saved[k];
- out.settings={...DEFAULT_DATA.settings,...(saved.settings||{})};
- out.profiles=saved.profiles||clone(DEFAULT_DATA.profiles);
- out.bellSchedules=saved.bellSchedules||clone(DEFAULT_DATA.bellSchedules);
- out.rotations=saved.rotations||clone(DEFAULT_DATA.rotations);
- out.events=saved.events||[];out.tasks=saved.tasks||[];out.notes=saved.notes||[];
- out.exceptions=saved.exceptions||[];out.categories=saved.categories||clone(DEFAULT_DATA.categories);
- return out;
-}
-
 function save(){
- $("saveStatus").textContent="Saving…";
- clearTimeout(saveTimer);
- saveTimer=setTimeout(async()=>{
-  try{
-   if(db)await new Promise((resolve,reject)=>{
-    const tx=db.transaction("state","readwrite");
-    tx.objectStore("state").put(data,"app");
-    tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);
-   });
-   else localStorage.setItem("classTimer4",JSON.stringify(data));
-   $("saveStatus").textContent="All changes saved";
-  }catch(e){$("saveStatus").textContent="Storage error";console.error(e);toast("Could not save data. Export a backup.");}
- },180);
+ localStorage.setItem(KEY,JSON.stringify(data));
+ const s=document.getElementById("storageStatus");if(s)s.textContent="All changes saved locally.";
 }
+function esc(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function $(id){return document.getElementById(id)}
+function dateKey(d){return new Date(d).toISOString().slice(0,10)}
+function timeMinutes(t){let [h,m]=t.split(":").map(Number);return h*60+m}
+function fmtTime(t){let [h,m]=t.split(":").map(Number);return new Date(2000,0,1,h,m).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})}
+function today(){return dateKey(new Date())}
+function activePeriods(){return data.bells[data.activeBell]||[]}
+function profileClasses(){return data.profiles[data.profile]?.classes||{}}
 
-function download(name,content,type){
- const blob=new Blob([content],{type});
- const url=URL.createObjectURL(blob);
- const a=document.createElement("a");a.href=url;a.download=name;a.click();
- setTimeout(()=>URL.revokeObjectURL(url),1000);
+function showPage(name){
+ document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===name));
+ document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
+ const titles={dashboard:["Dashboard","Your school day, at a glance."],calendar:["Calendar","Keep track of what's coming up."],schedule:["Schedule","Manage your classes and bell times."],assignments:["Assignments","Keep your work organized."],notes:["Notes","Your personal notes."],focus:["Focus","A little focused time goes a long way."],settings:["Settings","Make Class Timer yours."]};
+ $("pageTitle").textContent=titles[name][0];$("pageSubtitle").textContent=titles[name][1];
+ renderAll();
 }
+document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
 
-/* =========================================================
-   NAVIGATION AND THEMES
-========================================================= */
-
-function showView(name){
- document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
- $("view-"+name).classList.add("active");
- document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.view===name));
- if(name==="calendar")renderCalendar();
- if(name==="schedule")renderScheduleEditor();
- if(name==="tasks")renderTasks();
- if(name==="notes")renderNotes();
- if(name==="settings")renderSettings();
- window.scrollTo({top:0,behavior:"smooth"});
-}
-
-$("nav").addEventListener("click",e=>{
- const b=e.target.closest("[data-view]");if(b)showView(b.dataset.view);
-});
-
-function applyTheme(){
- document.documentElement.dataset.theme=data.settings.theme||"light";
- document.documentElement.style.setProperty("--accent",data.settings.accent||"#5578e8");
- $("themeSelect").value=data.settings.theme||"light";
- $("accentColor").value=data.settings.accent||"#5578e8";
-}
-$("themeQuick").onclick=()=>{
- data.settings.theme=data.settings.theme==="dark"?"light":"dark";
- applyTheme();save();
-};
-$("themeSelect").onchange=e=>{data.settings.theme=e.target.value;applyTheme();save()};
-$("accentColor").oninput=e=>{data.settings.accent=e.target.value;applyTheme();save()};
-
-/* =========================================================
-   ROTATION CALCULATION AND SCHOOL SCHEDULE
-========================================================= */
-
-function rotationForDate(dateString){
- const names=Object.keys(data.rotations);
- if(!names.length)return null;
- const exception=data.exceptions.find(x=>x.date===dateString);
- if(exception){
-  if(exception.type==="closed")return null;
-  if(exception.rotation&&data.rotations[exception.rotation])return exception.rotation;
+function rotationFor(date){
+ if(data.rotationOverride[date])return data.rotationOverride[date];
+ const a=new Date(data.anchorDate+"T12:00:00"),b=new Date(date+"T12:00:00");
+ if(isNaN(a)||isNaN(b))return data.rotation[0];
+ let count=0,step=a<=b?1:-1,d=new Date(a);
+ while(dateKey(d)!==dateKey(b)){
+  d.setDate(d.getDate()+step);
+  if(d.getDay()!==0&&d.getDay()!==6)count+=step;
+  if(Math.abs(count)>5000)break;
  }
- const target=parseDate(dateString);
- const anchor=parseDate(data.settings.anchorDate||isoDate(new Date()));
- const anchorName=data.settings.anchorDay||names[0];
- let index=names.indexOf(anchorName);if(index<0)index=0;
- if(target.getTime()===anchor.getTime())return names[index];
- const direction=target>anchor?1:-1;
- const cursor=new Date(anchor);
- let safety=0;
- while(isoDate(cursor)!==dateString&&safety++<5000){
-  cursor.setDate(cursor.getDate()+direction);
-  const weekday=cursor.getDay();
-  const key=isoDate(cursor);
-  const ex=data.exceptions.find(x=>x.date===key);
-  if(ex?.type==="closed")continue;
-  if(ex?.rotation){index=names.indexOf(ex.rotation);if(index>=0)continue;}
-  if((data.settings.weekdays||[1,2,3,4,5]).includes(weekday))index=(index+direction+names.length)%names.length;
- }
- return names[index];
+ return data.rotation[((data.anchorIndex+count)%data.rotation.length+data.rotation.length)%data.rotation.length];
 }
-
-function scheduleRows(dateString){
- const day=rotationForDate(dateString);
- if(!day)return [];
- const periods=data.rotations[day]||[];
- const bell=data.bellSchedules[data.settings.activeBell]||[];
- let p=0;
- return bell.map((block,i)=>{
-  const lunch=block.name.trim().toLowerCase()==="lunch";
-  const period=lunch?null:(periods[p++]??null);
-  const profile=data.profiles[data.settings.activeProfile]||{};
-  return {...block,period,subject:lunch?"Lunch":profile.classes?.[String(period)]||`Period ${period??"—"}`,index:i};
- });
-}
-
-function currentScheduleState(now=new Date()){
- const date=isoDate(now),rows=scheduleRows(date),n=now.getHours()*60+now.getMinutes()+now.getSeconds()/60;
- const current=rows.find(r=>n>=minutes(r.start)&&n<minutes(r.end));
- const next=rows.find(r=>n<minutes(r.start));
- return {rows,current,next};
-}
-
-function renderTimer(){
- const now=new Date(),date=isoDate(now);
- const state=currentScheduleState(now),{rows,current,next}=state;
- const day=rotationForDate(date);
- $("todayHeading").textContent=now.toLocaleDateString([],{weekday:"long",month:"long",day:"numeric"});
- $("todaySub").textContent=day?`${day} Day · ${data.settings.activeBell} schedule`:"No school schedule today";
- $("welcomeEyebrow").textContent=(data.settings.activeProfile||"YOUR")+"’S DAY";
- if(current){
-  const start=new Date(now);start.setHours(...current.start.split(":").map(Number),0,0);
-  const end=new Date(now);end.setHours(...current.end.split(":").map(Number),0,0);
-  const remaining=Math.max(0,Math.floor((end-now)/1000));
-  $("timerStatus").textContent="IN SESSION";
-  $("timerTitle").textContent=current.subject;
-  $("timerValue").textContent=fmtDuration(remaining);
-  $("timerCaption").textContent=`${current.name} · Ends ${timeLabel(current.end)}`;
-  $("timerProgress").style.width=Math.min(100,Math.max(0,(now-start)/(end-start)*100))+"%";
-  $("statCurrent").textContent=current.subject;$("statCurrentTime").textContent=`${timeLabel(current.start)} – ${timeLabel(current.end)}`;
- }else if(next){
-  const remaining=Math.max(0,Math.floor((minutes(next.start)-(now.getHours()*60+now.getMinutes()))*60-now.getSeconds()));
-  $("timerStatus").textContent="BETWEEN PERIODS";
-  $("timerTitle").textContent="Passing time";
-  $("timerValue").textContent=fmtDuration(remaining);
-  $("timerCaption").textContent=`Until ${next.subject}`;
-  $("timerProgress").style.width="0%";
-  $("statCurrent").textContent="Passing time";$("statCurrentTime").textContent="No active period";
- }else{
-  $("timerStatus").textContent=day?"SCHOOL DAY COMPLETE":"NO SCHOOL";
-  $("timerTitle").textContent=day?"School is over":"No scheduled classes";
-  $("timerValue").textContent="Done";
-  $("timerCaption").textContent=day?"That's it for today.":"Enjoy your day.";
-  $("timerProgress").style.width="100%";
-  $("statCurrent").textContent="—";$("statCurrentTime").textContent="—";
- }
- $("timerNext").textContent=next?`Next: ${next.subject} · ${timeLabel(next.start)}`:"No more scheduled blocks";
- $("statNext").textContent=next?.subject||"—";
- $("statNextTime").textContent=next?`${timeLabel(next.start)} – ${timeLabel(next.end)}`:"End of day";
- $("scheduleLabel").textContent=day?`${day} Day`:"No school";
- $("todayList").innerHTML=rows.length?rows.map(r=>`
-  <div class="list-row ${r===current?"current":""}">
-   <div class="list-main"><div class="list-title">${escapeHTML(r.subject)}</div><div class="list-sub">${escapeHTML(r.name)}</div></div>
-   <span class="list-time">${timeLabel(r.start)} – ${timeLabel(r.end)}</span>
-   ${r===current?'<span class="tag">NOW</span>':""}
-  </div>`).join(""):'<div class="empty">No school schedule for today.</div>';
-}
-
-function fillSelect(el,items,selected,labelFn){
- el.innerHTML="";
- Object.keys(items).forEach(k=>{
-  const o=document.createElement("option");o.value=k;o.textContent=labelFn?labelFn(k):k;
-  o.selected=k===selected;el.append(o);
- });
-}
-function refreshScheduleSelects(){
- fillSelect($("dashBell"),data.bellSchedules,data.settings.activeBell);
- fillSelect($("dashDay"),data.rotations,rotationForDate(isoDate(new Date()))||Object.keys(data.rotations)[0],k=>k+" Day");
- fillSelect($("dashProfile"),data.profiles,data.settings.activeProfile);
-}
-$("dashBell").onchange=e=>{data.settings.activeBell=e.target.value;save();renderTimer()};
-$("dashDay").onchange=e=>{
- data.settings.manualDate=isoDate(new Date());data.settings.manualDay=e.target.value;save();
- toast("Manual rotation override selected.");
-};
-$("dashProfile").onchange=e=>{data.settings.activeProfile=e.target.value;save();renderTimer()};
-
-/* =========================================================
-   SCHEDULE EDITOR
-========================================================= */
-
-function renderScheduleEditor(){
- fillSelect($("profileEditorSelect"),data.profiles,data.settings.activeProfile);
- fillSelect($("bellEditorSelect"),data.bellSchedules,data.settings.activeBell);
- fillSelect($("rotationEditorSelect"),data.rotations,Object.keys(data.rotations)[0]);
- fillSelect($("anchorDay"),data.rotations,data.settings.anchorDay);
- $("anchorDate").value=data.settings.anchorDate||"";
- $("weekdayChecks").innerHTML=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map((n,i)=>`
- <label class="checkbox-line"><input type="checkbox" value="${i}" ${(data.settings.weekdays||[]).includes(i)?"checked":""}>${n}</label>`).join("");
- renderProfileTable();renderBellTable();renderRotationEditor();renderExceptions();
-}
-$("profileEditorSelect").onchange=renderProfileTable;
-$("bellEditorSelect").onchange=renderBellTable;
-$("rotationEditorSelect").onchange=renderRotationEditor;
-
-function renderProfileTable(){
- const name=$("profileEditorSelect").value,classes=data.profiles[name]?.classes||{};
- $("profileTable").innerHTML=Array.from({length:12},(_,i)=>i+1).map(p=>`
- <tr><td>Period ${p}</td><td><input data-period="${p}" value="${escapeHTML(classes[p]||"")}" placeholder="Class name / teacher"></td></tr>`).join("");
-}
-function saveProfile(){
- const name=$("profileEditorSelect").value;if(!name)return;
- const classes={};
- $("profileTable").querySelectorAll("[data-period]").forEach(i=>{if(i.value.trim())classes[i.dataset.period]=i.value.trim()});
- data.profiles[name].classes=classes;data.settings.activeProfile=name;save();renderTimer();toast("Class profile saved.");
-}
-function addProfile(){
- const name=prompt("Name this profile:");if(!name?.trim())return;
- if(data.profiles[name.trim()])return toast("That profile already exists.");
- data.profiles[name.trim()]={classes:{}};
- data.settings.activeProfile=name.trim();save();renderScheduleEditor();refreshScheduleSelects();
-}
-function deleteProfile(){
- const name=$("profileEditorSelect").value;
- if(Object.keys(data.profiles).length<=1)return toast("Keep at least one profile.");
- if(!confirm(`Delete profile "${name}"?`))return;
- delete data.profiles[name];data.settings.activeProfile=Object.keys(data.profiles)[0];
- save();renderScheduleEditor();refreshScheduleSelects();renderTimer();
-}
-function renderBellTable(){
- const key=$("bellEditorSelect").value,rows=data.bellSchedules[key]||[];
- $("bellTable").innerHTML=rows.map((r,i)=>`
- <tr data-index="${i}">
- <td><input data-f="name" value="${escapeHTML(r.name)}"></td>
- <td><input data-f="start" type="time" value="${r.start}"></td>
- <td><input data-f="end" type="time" value="${r.end}"></td>
- <td><button class="text-btn" onclick="removePeriod(${i})">Remove</button></td>
- </tr>`).join("");
-}
-function saveBell(){
- const key=$("bellEditorSelect").value,rows=[];
- $("bellTable").querySelectorAll("tr").forEach(tr=>{
-  rows.push({name:tr.querySelector('[data-f="name"]').value.trim(),start:tr.querySelector('[data-f="start"]').value,end:tr.querySelector('[data-f="end"]').value});
- });
- if(!rows.length||rows.some(r=>!r.name||!r.start||!r.end||minutes(r.end)<=minutes(r.start)))return toast("Check all block names and times.");
- data.bellSchedules[key]=rows;data.settings.activeBell=key;save();renderTimer();refreshScheduleSelects();toast("Bell schedule saved.");
-}
-function addPeriod(){
- const key=$("bellEditorSelect").value;data.bellSchedules[key].push({name:"New block",start:"08:00",end:"08:50"});renderBellTable();
-}
-function removePeriod(i){
- data.bellSchedules[$("bellEditorSelect").value].splice(i,1);renderBellTable();
-}
-function addBell(){
- const name=prompt("Name the new bell schedule:");if(!name?.trim())return;
- const key=name.trim().toLowerCase().replace(/[^a-z0-9]+/g,"_");
- if(data.bellSchedules[key])return toast("That schedule already exists.");
- data.bellSchedules[key]=clone(data.bellSchedules[data.settings.activeBell]||[]);
- $("bellEditorSelect").value=key;renderBellTable();
-}
-function deleteBell(){
- const key=$("bellEditorSelect").value;
- if(Object.keys(data.bellSchedules).length<=1)return toast("Keep at least one bell schedule.");
- if(!confirm("Delete this bell schedule?"))return;
- delete data.bellSchedules[key];data.settings.activeBell=Object.keys(data.bellSchedules)[0];
- save();renderScheduleEditor();refreshScheduleSelects();renderTimer();
-}
-function renderRotationEditor(){
- const key=$("rotationEditorSelect").value,arr=data.rotations[key]||[];
- $("rotationPeriods").innerHTML=arr.map((p,i)=>`
- <div class="field"><label>BLOCK ${i+1}</label><select data-r="${i}">${Array.from({length:12},(_,n)=>`<option value="${n+1}" ${p===n+1?"selected":""}>Period ${n+1}</option>`).join("")}</select></div>`).join("");
-}
+function setRotation(v){data.rotationOverride[today()]=v;save();renderAll()}
 function saveRotation(){
- const key=$("rotationEditorSelect").value;
- data.rotations[key]=[...$("rotationPeriods").querySelectorAll("select")].map(s=>Number(s.value));
- data.settings.anchorDate=$("anchorDate").value||isoDate(new Date());
- data.settings.anchorDay=$("anchorDay").value;
- data.settings.weekdays=[...$("weekdayChecks").querySelectorAll("input:checked")].map(x=>Number(x.value));
- if(!data.settings.weekdays.length)return toast("Select at least one school weekday.");
- save();refreshScheduleSelects();renderTimer();toast("Rotation settings saved.");
+ let seq=$("rotationSequence").value.split(",").map(x=>x.trim()).filter(Boolean);
+ if(!seq.length)return alert("Enter at least one rotation day.");
+ data.rotation=seq;data.anchorDate=$("anchorDate").value||today();data.anchorIndex=0;save();renderAll();
 }
-function addRotationDay(){
- const name=prompt("Name the new rotation day:");if(!name?.trim())return;
- const key=name.trim().toUpperCase();
- if(data.rotations[key])return toast("That rotation day already exists.");
- data.rotations[key]=[1,2,3,4,5];renderScheduleEditor();$("rotationEditorSelect").value=key;renderRotationEditor();
-}
-function deleteRotationDay(){
- const key=$("rotationEditorSelect").value;
- if(Object.keys(data.rotations).length<=1)return toast("Keep at least one rotation day.");
- if(!confirm(`Delete ${key} Day?`))return;
- delete data.rotations[key];
- if(data.settings.anchorDay===key)data.settings.anchorDay=Object.keys(data.rotations)[0];
- save();renderScheduleEditor();refreshScheduleSelects();renderTimer();
-}
-function renderExceptions(){
- $("exceptionList").innerHTML=data.exceptions.length?data.exceptions.map((e,i)=>`
- <div class="list-row"><div class="list-main"><div class="list-title">${dateLabel(e.date)}</div><div class="list-sub">${e.type==="closed"?"No school":`Override: ${escapeHTML(e.rotation)} Day`}</div></div><button class="text-btn" onclick="removeException(${i})">Remove</button></div>`).join(""):'<div class="empty">No exceptions added.</div>';
-}
-function addException(){
- const date=prompt("Date (YYYY-MM-DD):",isoDate(new Date()));if(!date||!parseDate(date).getTime())return;
- const choice=prompt("Type 'closed' for no school, or enter a rotation day (A, B, etc.):","closed");if(!choice)return;
- const ex=choice.toLowerCase()==="closed"?{date,type:"closed"}:{date,type:"override",rotation:choice.toUpperCase()};
- if(ex.rotation&&!data.rotations[ex.rotation])return toast("That rotation day does not exist.");
- data.exceptions=data.exceptions.filter(x=>x.date!==date);data.exceptions.push(ex);save();renderExceptions();renderTimer();
-}
-function removeException(i){data.exceptions.splice(i,1);save();renderExceptions();renderTimer()}
-
-/* =========================================================
-   EVENTS AND CALENDAR
-========================================================= */
-
-function eventOccurs(e,date){
- if(e.type==="once")return e.date===date;
- if(e.type!=="recurring"||date<e.startDate||(e.endDate&&date>e.endDate))return false;
- return (e.weekdays||[]).includes(parseDate(date).getDay());
-}
-function eventsOn(date){return data.events.filter(e=>eventOccurs(e,date)).sort((a,b)=>(a.startTime||"").localeCompare(b.startTime||""))}
-function eventModal(id=null,initialDate=selectedDate){
- const old=data.events.find(e=>e.id===id);
- openModal(old?"Edit event":"New event",`
- <div class="form-grid">
-  <div class="field wide"><label>TITLE</label><input name="title" required value="${escapeHTML(old?.title||"")}"></div>
-  <div class="field"><label>EVENT TYPE</label><select name="type" id="eventType"><option value="once" ${old?.type!=="recurring"?"selected":""}>One-time</option><option value="recurring" ${old?.type==="recurring"?"selected":""}>Recurring</option></select></div>
-  <div class="field"><label>CATEGORY</label><select name="category">${data.categories.map(c=>`<option ${c.name===(old?.category||"Personal")?"selected":""}>${escapeHTML(c.name)}</option>`).join("")}</select></div>
-  <div class="field" id="onceDate"><label>DATE</label><input type="date" name="date" value="${old?.date||initialDate}"></div>
-  <div class="field" id="startDate"><label>START DATE</label><input type="date" name="startDate" value="${old?.startDate||initialDate}"></div>
-  <div class="field" id="endDate"><label>END DATE (OPTIONAL)</label><input type="date" name="endDate" value="${old?.endDate||""}"></div>
-  <div class="field wide" id="weekdays"><label>REPEAT ON</label><div class="actions">${["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map((d,i)=>`<label class="checkbox-line"><input type="checkbox" name="weekday" value="${i}" ${(old?.weekdays||[]).includes(i)?"checked":""}>${d}</label>`).join("")}</div></div>
-  <div class="field"><label>START TIME</label><input type="time" name="startTime" value="${old?.startTime||""}"></div>
-  <div class="field"><label>END TIME</label><input type="time" name="endTime" value="${old?.endTime||""}"></div>
-  <div class="field"><label>LOCATION</label><input name="location" value="${escapeHTML(old?.location||"")}"></div>
-  <div class="field"><label>COLOR</label><input type="color" name="color" value="${old?.color||"#5578e8"}"></div>
-  <div class="field wide"><label>DESCRIPTION</label><textarea name="description">${escapeHTML(old?.description||"")}</textarea></div>
- </div>`);
- const form=$("modalForm"),type=form.elements.type;
- const toggle=()=>{const recurring=type.value==="recurring";$("onceDate").style.display=recurring?"none":"grid";$("startDate").style.display=recurring?"grid":"none";$("endDate").style.display=recurring?"grid":"none";$("weekdays").style.display=recurring?"grid":"none"};
- type.onchange=toggle;toggle();
- form.onsubmit=e=>{
-  e.preventDefault();const f=new FormData(form);
-  const item={id:old?.id||uid(),title:f.get("title").trim(),type:f.get("type"),category:f.get("category"),date:f.get("date"),startDate:f.get("startDate"),endDate:f.get("endDate"),weekdays:f.getAll("weekday").map(Number),startTime:f.get("startTime"),endTime:f.get("endTime"),location:f.get("location"),color:f.get("color"),description:f.get("description")};
-  if(item.type==="recurring"&&!item.weekdays.length)return toast("Choose at least one weekday.");
-  if(item.type==="recurring"&&item.endDate&&item.endDate<item.startDate)return toast("End date must be after start date.");
-  if(old)data.events=data.events.map(x=>x.id===id?item:x);else data.events.push(item);
-  closeModal();save();renderCalendar();renderDashboardExtras();toast("Event saved.");
- };
-}
-
-function renderCalendar(){
- const year=calendarCursor.getFullYear(),month=calendarCursor.getMonth();
- $("monthTitle").textContent=calendarCursor.toLocaleDateString([],{month:"long",year:"numeric"});
- const first=new Date(year,month,1),offset=first.getDay();
- let start=new Date(year,month,1-offset);
- const mode=$("calendarMode").value;
- const count=mode==="week"?7:42;
- const names=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
- $("calendarGrid").innerHTML=names.map(n=>`<div class="calendar-day-name">${n}</div>`).join("");
- for(let i=0;i<count;i++){
-  const d=new Date(start);d.setDate(start.getDate()+i);const iso=isoDate(d),day=rotationForDate(iso),ev=eventsOn(iso);
-  const cell=document.createElement("div");
-  cell.className="calendar-cell"+(iso===isoDate(new Date())?" today":"")+(d.getMonth()!==month?" outside":"");
-  cell.innerHTML=`<div class="day-number">${d.getDate()}</div>${day?`<div class="day-rotation">${day} Day</div>`:""}${ev.slice(0,3).map(e=>`<div class="cal-event" title="${escapeHTML(e.title)}">${escapeHTML(e.title)}</div>`).join("")}${ev.length>3?`<div class="small muted">+${ev.length-3} more</div>`:""}`;
-  cell.onclick=()=>{selectedDate=iso;renderSelectedDate();};
-  $("calendarGrid").append(cell);
+function updateClock(){
+ const now=new Date(),mins=now.getHours()*60+now.getMinutes(),periods=activePeriods();
+ $("clockText").textContent=now.toLocaleTimeString([],{hour:"numeric",minute:"2-digit",second:"2-digit"});
+ $("dateText").textContent=now.toLocaleDateString([],{weekday:"long",month:"long",day:"numeric"});
+ $("todayDate").textContent=now.toLocaleDateString([],{month:"short",day:"numeric"});
+ $("todayDay").textContent=now.toLocaleDateString([],{weekday:"long",year:"numeric"});
+ $("rotationToday").textContent=rotationFor(today());
+ let current=periods.find(p=>mins>=timeMinutes(p.start)&&mins<timeMinutes(p.end));
+ let next=periods.find(p=>timeMinutes(p.start)>mins);
+ if(current){
+  let remain=timeMinutes(current.end)-mins;
+  let seconds=60-now.getSeconds();
+  $("timerStatus").textContent="CURRENT PERIOD";
+  $("currentClass").textContent=profileClasses()[current.name]||current.name;
+  $("nextClass").textContent=next?"Next: "+(profileClasses()[next.name]||next.name)+" at "+fmtTime(next.start):"This is your last scheduled block.";
+  $("countdown").textContent=String(Math.max(0,remain-1)).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0");
+  $("timerCaption").textContent="TIME REMAINING";
+  $("progressBar").style.width=Math.max(0,Math.min(100,((mins-timeMinutes(current.start))/(timeMinutes(current.end)-timeMinutes(current.start)))*100))+"%";
+ }else if(next){
+  let diff=timeMinutes(next.start)-mins;
+  $("timerStatus").textContent="UP NEXT";
+  $("currentClass").textContent="Passing time";
+  $("nextClass").textContent=(profileClasses()[next.name]||next.name)+" begins at "+fmtTime(next.start);
+  $("countdown").textContent=String(Math.floor(diff)).padStart(2,"0")+":"+String(59-now.getSeconds()).padStart(2,"0");
+  $("timerCaption").textContent="UNTIL NEXT PERIOD";$("progressBar").style.width="0%";
+ }else{
+  $("timerStatus").textContent="SCHOOL DAY";
+  $("currentClass").textContent="You're all done.";
+  $("nextClass").textContent="No more scheduled periods today.";
+  $("countdown").textContent="00:00";$("timerCaption").textContent="HAVE A GOOD DAY";$("progressBar").style.width="100%";
  }
- renderSelectedDate();
+ $("dayPill").textContent=data.activeBell.toUpperCase();
+ $("profileLabel").textContent=data.profile;
 }
-function renderSelectedDate(){
- $("selectedDateTitle").textContent=dateLabel(selectedDate);
- const ev=eventsOn(selectedDate);
- $("selectedDateEvents").innerHTML=ev.length?ev.map(e=>`
- <div class="list-row"><div class="list-main"><div class="list-title">${escapeHTML(e.title)}</div><div class="list-sub">${escapeHTML(e.category)} · ${e.startTime?timeLabel(e.startTime):"All day"} ${e.location?"· "+escapeHTML(e.location):""}</div></div><button class="text-btn" onclick="eventModal('${e.id}')">Edit</button><button class="text-btn" onclick="deleteEvent('${e.id}')">×</button></div>`).join(""):'<div class="empty">Nothing scheduled for this date.</div>';
+function renderSchedule(){
+ $("scheduleList").innerHTML=activePeriods().length?activePeriods().map((p,i)=>`
+ <div class="item"><div class="item-main"><div class="item-name"><span class="dot"></span>${esc(profileClasses()[p.name]||p.name)}</div><div class="item-sub">${fmtTime(p.start)} – ${fmtTime(p.end)}</div></div><div class="actions"><button class="btn" onclick="openPeriod(${i})">Edit</button><button class="btn danger" onclick="deletePeriod(${i})">×</button></div></div>`).join(""):'<div class="empty">No periods added yet.</div>';
 }
-function deleteEvent(id){if(!confirm("Delete this event?"))return;data.events=data.events.filter(e=>e.id!==id);save();renderCalendar();renderDashboardExtras()}
-$("prevMonth").onclick=()=>{calendarCursor.setMonth(calendarCursor.getMonth()-1);renderCalendar()};
-$("nextMonth").onclick=()=>{calendarCursor.setMonth(calendarCursor.getMonth()+1);renderCalendar()};
-$("todayMonth").onclick=()=>{calendarCursor=new Date(new Date().getFullYear(),new Date().getMonth(),1);selectedDate=isoDate(new Date());renderCalendar()};
-$("calendarMode").onchange=renderCalendar;
-
-/* =========================================================
-   ASSIGNMENTS
-========================================================= */
-
-function taskModal(id=null){
- const old=data.tasks.find(x=>x.id===id);
- openModal(old?"Edit assignment":"New assignment",`
- <div class="form-grid">
-  <div class="field wide"><label>TITLE</label><input name="title" required value="${escapeHTML(old?.title||"")}"></div>
-  <div class="field"><label>SUBJECT / CATEGORY</label><input name="subject" value="${escapeHTML(old?.subject||"")}"></div>
-  <div class="field"><label>DUE DATE</label><input type="date" name="dueDate" value="${old?.dueDate||""}"></div>
-  <div class="field"><label>PRIORITY</label><select name="priority"><option ${old?.priority==="Normal"||!old?"selected":""}>Normal</option><option ${old?.priority==="High"?"selected":""}>High</option><option ${old?.priority==="Low"?"selected":""}>Low</option></select></div>
-  <div class="field"><label>DUE TIME</label><input type="time" name="dueTime" value="${old?.dueTime||""}"></div>
-  <div class="field wide"><label>DESCRIPTION / NOTES</label><textarea name="description">${escapeHTML(old?.description||"")}</textarea></div>
- </div>`);
- $("modalForm").onsubmit=e=>{
-  e.preventDefault();const f=new FormData(e.target);
-  const item={id:old?.id||uid(),title:f.get("title").trim(),subject:f.get("subject"),dueDate:f.get("dueDate"),dueTime:f.get("dueTime"),priority:f.get("priority"),description:f.get("description"),done:old?.done||false,created:old?.created||Date.now()};
-  if(old)data.tasks=data.tasks.map(x=>x.id===id?item:x);else data.tasks.push(item);
-  closeModal();save();renderTasks();renderDashboardExtras();toast("Assignment saved.");
- };
+function renderToday(){
+ $("todaySchedule").innerHTML=activePeriods().map(p=>`<div class="item"><div class="item-main"><div class="item-name">${esc(profileClasses()[p.name]||p.name)}</div><div class="item-sub">${fmtTime(p.start)} – ${fmtTime(p.end)}</div></div><span class="tag">${p.start}</span></div>`).join("")||'<div class="empty">Add periods in Schedule.</div>';
+ $("profileSelect").innerHTML=Object.keys(data.profiles).map(p=>`<option ${p===data.profile?"selected":""}>${esc(p)}</option>`).join("");
+ $("rotationSelect").innerHTML=data.rotation.map(r=>`<option ${r===rotationFor(today())?"selected":""}>${esc(r)}</option>`).join("");
+ $("bellSelect").innerHTML=Object.keys(data.bells).map(b=>`<option ${b===data.activeBell?"selected":""}>${esc(b)}</option>`).join("");
+ $("rotationSequence").value=data.rotation.join(", ");$("anchorDate").value=data.anchorDate;
 }
+function setProfile(v){data.profile=v;save();renderAll()}
 function renderTasks(){
- const filter=$("taskFilter").value,sort=$("taskSort").value;
- let items=data.tasks.filter(t=>filter==="all"||(filter==="done"?t.done:!t.done));
- items.sort((a,b)=>sort==="due"?(a.dueDate||"9999").localeCompare(b.dueDate||"9999"):b.created-a.created);
- $("taskList").innerHTML=items.length?items.map(t=>`
- <div class="list-row">
-  <input type="checkbox" ${t.done?"checked":""} onchange="toggleTask('${t.id}')">
-  <div class="list-main"><div class="list-title" style="${t.done?"text-decoration:line-through;opacity:.55":""}">${escapeHTML(t.title)}</div><div class="list-sub">${escapeHTML(t.subject||"General")} · ${t.dueDate?dateLabel(t.dueDate):"No due date"} ${t.priority==="High"?"· High priority":""}</div></div>
-  <button class="text-btn" onclick="taskModal('${t.id}')">Edit</button><button class="text-btn" onclick="deleteTask('${t.id}')">×</button>
- </div>`).join(""):'<div class="empty">No assignments here.</div>';
-}
-function toggleTask(id){const t=data.tasks.find(x=>x.id===id);if(t)t.done=!t.done;save();renderTasks();renderDashboardExtras()}
-function deleteTask(id){if(!confirm("Delete this assignment?"))return;data.tasks=data.tasks.filter(t=>t.id!==id);save();renderTasks();renderDashboardExtras()}
-$("taskFilter").onchange=renderTasks;$("taskSort").onchange=renderTasks;
-
-/* =========================================================
-   NOTES
-========================================================= */
-
-function noteModal(id=null){
- const old=data.notes.find(n=>n.id===id);
- openModal(old?"Edit note":"New note",`
- <div class="form-grid"><div class="field wide"><label>TITLE</label><input name="title" required value="${escapeHTML(old?.title||"")}"></div>
- <div class="field wide"><label>NOTE</label><textarea name="body" style="min-height:190px">${escapeHTML(old?.body||"")}</textarea></div></div>`);
- $("modalForm").onsubmit=e=>{
-  e.preventDefault();const f=new FormData(e.target);
-  const n={id:old?.id||uid(),title:f.get("title").trim(),body:f.get("body"),updated:Date.now()};
-  if(old)data.notes=data.notes.map(x=>x.id===id?n:x);else data.notes.unshift(n);
-  closeModal();save();renderNotes();toast("Note saved.");
- };
+ const filter=$("taskFilter")?.value||"all";
+ let list=data.tasks.filter(t=>filter==="all"||(filter==="active"&&!t.done)||(filter==="done"&&t.done));
+ $("taskList").innerHTML=list.length?list.sort((a,b)=>(a.due||"").localeCompare(b.due||"")).map(t=>`
+ <div class="item ${t.done?"task-done":""}"><div class="item-main"><div class="item-name">${esc(t.title)}</div><div class="item-sub">${esc(t.subject||"General")} · ${t.due||"No due date"}</div></div><div class="actions"><button class="btn" onclick="toggleTask('${t.id}')">${t.done?"Undo":"Complete"}</button><button class="btn" onclick="openTask('${t.id}')">Edit</button><button class="btn danger" onclick="deleteTask('${t.id}')">×</button></div></div>`).join(""):'<div class="empty">Nothing here yet.</div>';
+ $("dashboardTasks").innerHTML=data.tasks.filter(t=>!t.done).slice(0,3).map(t=>`<div class="item"><div class="item-name">${esc(t.title)}</div><span class="tag">${t.due||"No date"}</span></div>`).join("")||'<div class="empty">You're all caught up.</div>';
 }
 function renderNotes(){
- $("notesGrid").innerHTML=data.notes.length?data.notes.map(n=>`
- <div class="card third"><div class="card-head"><h2>${escapeHTML(n.title)}</h2><div class="actions"><button class="text-btn" onclick="noteModal('${n.id}')">Edit</button><button class="text-btn" onclick="deleteNote('${n.id}')">×</button></div></div><div class="note-card small">${escapeHTML(n.body)}</div><div class="small muted" style="margin-top:14px">Updated ${new Date(n.updated).toLocaleDateString()}</div></div>`).join(""):'<div class="card full empty">No notes yet. Create one to get started.</div>';
+ $("notesList").innerHTML=data.notes.length?data.notes.map(n=>`<div class="item"><div class="item-main"><div class="item-name">${esc(n.title)}</div><div class="item-sub">${esc(n.body.slice(0,100))}</div></div><div class="actions"><button class="btn" onclick="openNote('${n.id}')">Edit</button><button class="btn danger" onclick="deleteNote('${n.id}')">×</button></div></div>`).join(""):'<div class="empty">No notes yet. Create one to get started.</div>';
+ $("dashboardNotes").innerHTML=data.notes.slice(0,2).map(n=>`<div class="item"><div class="item-name">${esc(n.title)}</div></div>`).join("")||'<div class="empty">Your notes will appear here.</div>';
 }
-function deleteNote(id){if(!confirm("Delete this note?"))return;data.notes=data.notes.filter(n=>n.id!==id);save();renderNotes()}
-$("quickNote").value=data.quickNote||"";
-$("quickNote").oninput=e=>{data.quickNote=e.target.value;save()};
-
-/* =========================================================
-   FOCUS TIMER
-========================================================= */
-
-function focusDuration(){return (focus.mode==="focus"?Number($("focusMinutes").value):Number($("breakMinutes").value))*60}
-function focusRemaining(){return focus.running?Math.max(0,Math.ceil((focus.end-Date.now())/1000)):focus.remaining}
-function renderFocus(){
- const r=focusRemaining();$("focusValue").textContent=fmtDuration(r);
- $("focusStatus").textContent=focus.mode==="focus"?"FOCUS SESSION":"BREAK";
- $("focusStart").textContent=focus.running?"Pause":r===0?"Start":"Start";
+function renderEvents(){
+ const upcoming=data.events.filter(e=>e.date>=today()).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,4);
+ $("upcomingEvents").innerHTML=upcoming.map(e=>`<div class="item"><div class="item-main"><div class="item-name">${esc(e.title)}</div><div class="item-sub">${e.date} ${e.time||""}</div></div><span class="tag">${esc(e.category||"Event")}</span></div>`).join("")||'<div class="empty">No upcoming events.</div>';
+ renderCalendar();
 }
-$("focusStart").onclick=()=>{
- if(focus.running){focus.remaining=focusRemaining();focus.running=false}
- else{if(focus.remaining<=0)focus.remaining=focusDuration();focus.end=Date.now()+focus.remaining*1000;focus.running=true}
- renderFocus();
-};
-$("focusReset").onclick=()=>{focus.running=false;focus.remaining=focusDuration();renderFocus()};
-$("focusMinutes").onchange=()=>{if(!focus.running&&focus.mode==="focus"){focus.remaining=focusDuration();renderFocus()}};
-$("breakMinutes").onchange=()=>{if(!focus.running&&focus.mode==="break"){focus.remaining=focusDuration();renderFocus()}};
-
-/* =========================================================
-   DASHBOARD WIDGETS
-========================================================= */
-
-const widgetNames={timer:"Class timer",stats:"Quick statistics",today:"Today's schedule",upcoming:"Upcoming events",tasks:"Assignments",quicknote:"Quick notes"};
-function renderDashboardExtras(){
- const now=isoDate(new Date());
- const upcoming=[];
- for(let i=0;i<45;i++){
-  const d=parseDate(now);d.setDate(d.getDate()+i);
-  for(const e of eventsOn(isoDate(d)))upcoming.push({...e,occurrence:isoDate(d)});
+function renderCalendar(){
+ const y=calDate.getFullYear(),m=calDate.getMonth(),first=new Date(y,m,1),days=new Date(y,m+1,0).getDate();
+ $("monthTitle").textContent=calDate.toLocaleDateString([],{month:"long",year:"numeric"});
+ const labels=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+ let html=labels.map(x=>`<div class="muted" style="text-align:center;padding:8px">${x}</div>`).join("");
+ for(let i=0;i<first.getDay();i++)html+='<div></div>';
+ for(let d=1;d<=days;d++){
+  let key=dateKey(new Date(y,m,d)),ev=data.events.filter(e=>e.date===key);
+  html+=`<div class="cal-day ${key===today()?"today":""} ${key===selectedDate?"selected":""}" onclick="selectDate('${key}')">${d}${ev.length?`<small>${ev.length} event${ev.length>1?"s":""}</small>`:""}</div>`;
  }
- $("statEvents").textContent=upcoming.length;
- $("statTasks").textContent=data.tasks.filter(t=>!t.done).length;
- $("upcomingList").innerHTML=upcoming.slice(0,5).map(e=>`
- <div class="list-row"><div class="list-main"><div class="list-title">${escapeHTML(e.title)}</div><div class="list-sub">${dateLabel(e.occurrence)} · ${escapeHTML(e.category)}</div></div></div>`).join("")||'<div class="empty">No upcoming events.</div>';
- const tasks=data.tasks.filter(t=>!t.done).sort((a,b)=>(a.dueDate||"9999").localeCompare(b.dueDate||"9999")).slice(0,5);
- $("dashboardTasks").innerHTML=tasks.map(t=>`<div class="list-row"><div class="list-main"><div class="list-title">${escapeHTML(t.title)}</div><div class="list-sub">${t.dueDate?dateLabel(t.dueDate):"No due date"}</div></div><button class="text-btn" onclick="toggleTask('${t.id}')">Done</button></div>`).join("")||'<div class="empty">You're all caught up.</div>';
+ $("calendarGrid").innerHTML=html;
+ $("selectedDateTitle").textContent=new Date(selectedDate+"T12:00:00").toLocaleDateString([],{weekday:"long",month:"long",day:"numeric"});
+ const events=data.events.filter(e=>e.date===selectedDate);
+ $("selectedEvents").innerHTML=events.map(e=>`<div class="item"><div class="item-main"><div class="item-name">${esc(e.title)}</div><div class="item-sub">${e.time||"All day"} · ${esc(e.category||"Event")}</div></div><div class="actions"><button class="btn" onclick="openEvent('${e.id}')">Edit</button><button class="btn danger" onclick="deleteEvent('${e.id}')">×</button></div></div>`).join("")||'<div class="empty">No events on this date.</div>';
 }
-function applyWidgetLayout(){
- const grid=$("dashboardGrid"),map=new Map([...grid.children].map(el=>[el.dataset.widget,el]));
- data.settings.widgetOrder.forEach(k=>{const el=map.get(k);if(el)grid.append(el)});
- grid.querySelectorAll("[data-widget]").forEach(el=>{
-  el.classList.toggle("widget-hidden",(data.settings.hiddenWidgets||[]).includes(el.dataset.widget));
- });
+function selectDate(d){selectedDate=d;renderCalendar()}
+function changeMonth(n){calDate.setMonth(calDate.getMonth()+n);renderCalendar()}
+function modal(content){$("modalContent").innerHTML=content;$("modalBg").classList.add("open")}
+function closeModal(){$("modalBg").classList.remove("open")}
+function id(){return crypto.randomUUID()}
+function openPeriod(i){
+ const p=i===undefined?{name:"",start:"08:00",end:"08:45"}:activePeriods()[i];
+ modal(`<h2>${i===undefined?"Add period":"Edit period"}</h2><form onsubmit="savePeriod(event,${i===undefined?"null":i})">
+ <div class="field"><label>Period name</label><input name="name" required value="${esc(p.name)}"></div>
+ <div class="form-grid"><div class="field"><label>Start</label><input type="time" name="start" required value="${p.start}"></div><div class="field"><label>End</label><input type="time" name="end" required value="${p.end}"></div></div>
+ <button class="btn primary">Save period</button></form>`);
 }
-function renderSettings(){
- $("widgetSettings").innerHTML=Object.entries(widgetNames).map(([k,n])=>`
- <label class="list-row"><input type="checkbox" ${!(data.settings.hiddenWidgets||[]).includes(k)?"checked":""} onchange="toggleWidget('${k}',this.checked)"><span class="list-main">${n}</span></label>`).join("");
- $("storageInfo").textContent=`Storage: ${db?"IndexedDB":"localStorage fallback"} · ${data.events.length} events · ${data.tasks.length} assignments · ${data.notes.length} notes`;
+function savePeriod(e,i){
+ e.preventDefault();let f=new FormData(e.target),p={name:f.get("name"),start:f.get("start"),end:f.get("end")};
+ if(timeMinutes(p.end)<=timeMinutes(p.start))return alert("End time must be after start time.");
+ if(i===null)activePeriods().push(p);else activePeriods()[i]=p;
+ activePeriods().sort((a,b)=>a.start.localeCompare(b.start));save();closeModal();renderAll();
 }
-function toggleWidget(k,show){
- const a=data.settings.hiddenWidgets||[];
- data.settings.hiddenWidgets=show?a.filter(x=>x!==k):[...a,k];
- applyWidgetLayout();save();
+function deletePeriod(i){if(confirm("Delete this period?")){activePeriods().splice(i,1);save();renderAll()}}
+function openBell(){
+ modal(`<h2>New bell schedule</h2><form onsubmit="saveBell(event)"><div class="field"><label>Name</label><input name="name" required placeholder="e.g. Early dismissal"></div><button class="btn primary">Create</button></form>`);
 }
-function resetWidgets(){
- data.settings.widgetOrder=["timer","stats","today","upcoming","tasks","quicknote"];
- data.settings.hiddenWidgets=[];applyWidgetLayout();renderSettings();save();
+function saveBell(e){e.preventDefault();let n=new FormData(e.target).get("name").trim();if(data.bells[n])return alert("That schedule already exists.");data.bells[n]=[];data.activeBell=n;save();closeModal();renderAll()}
+function openProfile(){
+ modal(`<h2>New profile</h2><form onsubmit="saveProfile(event)"><div class="field"><label>Profile name</label><input name="name" required></div><button class="btn primary">Create profile</button></form>`);
 }
-$("dashboardGrid").addEventListener("dragstart",e=>{
- const el=e.target.closest("[data-widget]");if(!el)return;
- dragWidget=el.dataset.widget;e.dataTransfer.effectAllowed="move";
-});
-$("dashboardGrid").addEventListener("dragover",e=>{if(dragWidget)e.preventDefault()});
-$("dashboardGrid").addEventListener("drop",e=>{
- e.preventDefault();const target=e.target.closest("[data-widget]");
- if(!target||!dragWidget||target.dataset.widget===dragWidget)return;
- const order=data.settings.widgetOrder,from=order.indexOf(dragWidget),to=order.indexOf(target.dataset.widget);
- order.splice(from,1);order.splice(to,0,dragWidget);
- applyWidgetLayout();save();dragWidget=null;
-});
-
-/* =========================================================
-   MODALS
-========================================================= */
-
-function openModal(title,html){
- $("modalTitle").textContent=title;$("modalBody").innerHTML=html;
- $("modalForm").onsubmit=e=>e.preventDefault();
- $("modal").showModal();
+function saveProfile(e){e.preventDefault();let n=new FormData(e.target).get("name").trim();if(data.profiles[n])return alert("Profile already exists.");data.profiles[n]={classes:{}};data.profile=n;save();closeModal();renderAll()}
+function openTask(taskId){
+ let t=data.tasks.find(x=>x.id===taskId)||{title:"",subject:"",due:"",description:""};
+ modal(`<h2>${taskId?"Edit assignment":"New assignment"}</h2><form onsubmit="saveTask(event,'${taskId||""}')">
+ <div class="field"><label>Title</label><input name="title" required value="${esc(t.title)}"></div>
+ <div class="form-grid"><div class="field"><label>Subject</label><input name="subject" value="${esc(t.subject)}"></div><div class="field"><label>Due date</label><input type="date" name="due" value="${t.due||""}"></div></div>
+ <div class="field"><label>Description</label><textarea name="description">${esc(t.description||"")}</textarea></div><button class="btn primary">Save assignment</button></form>`);
 }
-function closeModal(){$("modal").close()}
-
-/* =========================================================
-   BACKUP, RESTORE, DATA.JS, ICS, LEGACY MIGRATION
-========================================================= */
-
+function saveTask(e,tid){e.preventDefault();let f=new FormData(e.target),t={id:tid||id(),title:f.get("title"),subject:f.get("subject"),due:f.get("due"),description:f.get("description"),done:false};let i=data.tasks.findIndex(x=>x.id===tid);if(i>=0)t.done=data.tasks[i].done;if(i>=0)data.tasks[i]=t;else data.tasks.push(t);save();closeModal();renderAll()}
+function toggleTask(tid){let t=data.tasks.find(x=>x.id===tid);t.done=!t.done;save();renderAll()}
+function deleteTask(tid){if(confirm("Delete this assignment?")){data.tasks=data.tasks.filter(x=>x.id!==tid);save();renderAll()}}
+function openNote(noteId){
+ let n=data.notes.find(x=>x.id===noteId)||{title:"",body:""};
+ modal(`<h2>${noteId?"Edit note":"New note"}</h2><form onsubmit="saveNote(event,'${noteId||""}')"><div class="field"><label>Title</label><input name="title" required value="${esc(n.title)}"></div><div class="field"><label>Note</label><textarea name="body" style="min-height:180px">${esc(n.body)}</textarea></div><button class="btn primary">Save note</button></form>`);
+}
+function saveNote(e,nid){e.preventDefault();let f=new FormData(e.target),n={id:nid||id(),title:f.get("title"),body:f.get("body")};let i=data.notes.findIndex(x=>x.id===nid);if(i>=0)data.notes[i]=n;else data.notes.unshift(n);save();closeModal();renderAll()}
+function deleteNote(nid){if(confirm("Delete this note?")){data.notes=data.notes.filter(n=>n.id!==nid);save();renderAll()}}
+function openEvent(eventId){
+ let e=data.events.find(x=>x.id===eventId)||{title:"",date:selectedDate,time:"",category:"School",description:""};
+ modal(`<h2>${eventId?"Edit event":"New event"}</h2><form onsubmit="saveEvent(event,'${eventId||""}')">
+ <div class="field"><label>Event title</label><input name="title" required value="${esc(e.title)}"></div>
+ <div class="form-grid"><div class="field"><label>Date</label><input type="date" name="date" required value="${e.date}"></div><div class="field"><label>Time (optional)</label><input type="time" name="time" value="${e.time||""}"></div></div>
+ <div class="field"><label>Category</label><select name="category">${["School","Sports","Clubs","Personal","Appointments","Other"].map(x=>`<option ${x===e.category?"selected":""}>${x}</option>`).join("")}</select></div>
+ <div class="field"><label>Description</label><textarea name="description">${esc(e.description||"")}</textarea></div><button class="btn primary">Save event</button></form>`);
+}
+function saveEvent(ev,eid){ev.preventDefault();let f=new FormData(ev.target),e={id:eid||id(),title:f.get("title"),date:f.get("date"),time:f.get("time"),category:f.get("category"),description:f.get("description")};let i=data.events.findIndex(x=>x.id===eid);if(i>=0)data.events[i]=e;else data.events.push(e);selectedDate=e.date;save();closeModal();renderAll()}
+function deleteEvent(eid){if(confirm("Delete this event?")){data.events=data.events.filter(e=>e.id!==eid);save();renderAll()}}
+function setTheme(v){
+ data.theme=v;document.documentElement.style.setProperty("--bg",v==="light"?"#f2f4f8":"#10131b");
+ document.documentElement.style.setProperty("--panel",v==="light"?"#ffffff":"#191e29");
+ document.documentElement.style.setProperty("--panel2",v==="light"?"#e9edf4":"#202735");
+ document.documentElement.style.setProperty("--text",v==="light"?"#202431":"#f1f3f8");
+ document.documentElement.style.setProperty("--muted",v==="light"?"#737d90":"#929bad");save();
+}
+function setAccent(v){data.accent=v;document.documentElement.style.setProperty("--accent",v);save()}
 function exportBackup(){
- download("class-timer-4-backup.json",JSON.stringify(data,null,2),"application/json");
- toast("Backup exported.");
+ download("class-timer-backup.json",JSON.stringify(data,null,2),"application/json");
 }
-$("backupInput").onchange=async e=>{
- const file=e.target.files[0];if(!file)return;
- try{
-  const parsed=JSON.parse(await file.text());
-  if(!parsed||typeof parsed!=="object"||!parsed.profiles||!parsed.bellSchedules)throw Error("Invalid backup");
-  if(!confirm("Replace your current application data with this backup?"))return;
-  data=mergeDefaults(parsed);save();location.reload();
- }catch(err){toast("That backup file could not be imported.");}
- e.target.value="";
-};
 function exportDataJS(){
- const src="/* Class Timer 4.0 exported data */\nwindow.CLASS_TIMER_DATA = "+JSON.stringify(data,null,2)+";\n";
- download("data.js",src,"text/javascript");toast("data.js generated.");
+ const source="window.CLASS_TIMER_DATA = "+JSON.stringify(data,null,2)+";\n";
+ download("data.js",source,"text/javascript");
 }
-$("icsInput").onchange=async e=>{
- const file=e.target.files[0];if(!file)return;
- try{
-  const text=await file.text();
-  const blocks=text.replace(/\r/g,"").split("BEGIN:VEVENT").slice(1);
-  let count=0;
-  for(const block of blocks){
-   const get=k=>{const m=block.match(new RegExp("(?:^|\\n)"+k+"[^:]*:(.*)"));return m?.[1]?.split("\n")[0]||""};
-   const raw=get("SUMMARY"),date=get("DTSTART"),end=get("DTEND");
-   if(!raw||!date)continue;
-   const ds=date.match(/(\d{4})(\d{2})(\d{2})/);if(!ds)continue;
-   const iso=`${ds[1]}-${ds[2]}-${ds[3]}`;
-   const time=date.match(/T(\d{2})(\d{2})/);
-   const endTime=end.match(/T(\d{2})(\d{2})/);
-   data.events.push({id:uid(),title:raw.replace(/\\,/g,",").replace(/\\n/g," "),type:"once",date:iso,startTime:time?`${time[1]}:${time[2]}`:"",endTime:endTime?`${endTime[1]}:${endTime[2]}`:"",category:"Other",location:"",description:"",color:"#5578e8"});
-   count++;
-  }
-  save();renderCalendar();renderDashboardExtras();toast(`Imported ${count} events.`);
- }catch(err){toast("Could not read that calendar file.");}
- e.target.value="";
-};
-function exportICS(){
- const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Class Timer 4.0//EN"];
- for(const e of data.events.filter(x=>x.type==="once")){
-  const d=(e.date||"").replaceAll("-","");
-  if(!d)continue;
-  lines.push("BEGIN:VEVENT","UID:"+e.id,"DTSTART"+(e.startTime?";VALUE=DATE-TIME:"+d+"T"+e.startTime.replace(":","")+"00":";VALUE=DATE:"+d),"SUMMARY:"+String(e.title).replace(/[,\n]/g," "), "END:VEVENT");
- }
- lines.push("END:VCALENDAR");
- download("class-timer-calendar.ics",lines.join("\r\n"),"text/calendar");
+function download(name,content,type){
+ const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);
 }
-$("legacyInput").onchange=async e=>{
- const file=e.target.files[0];if(!file)return;
- try{
-  const source=await file.text();
-  const match=source.match(/(?:window\.)?SCHEDULE_DATA\s*=\s*(\{[\s\S]*?\})\s*;?\s*(?:window\.)?/);
-  if(!match)throw Error("Could not find SCHEDULE_DATA");
-  const legacy=Function('"use strict";return ('+match[1]+')')();
-  if(!legacy.profiles||!legacy.bellSchedules||!legacy.rotations)throw Error("Unrecognized format");
-  if(!confirm("Import the 3.0 profiles, bell schedules, and rotations? Existing schedule data will be replaced."))return;
-  data.profiles=legacy.profiles;data.bellSchedules=legacy.bellSchedules;data.rotations=legacy.rotations;
-  data.settings.activeProfile=legacy.defaultProfile||Object.keys(data.profiles)[0];
-  data.settings.activeBell=legacy.defaultBell||Object.keys(data.bellSchedules)[0];
-  save();renderScheduleEditor();refreshScheduleSelects();renderTimer();toast("3.0 schedule imported.");
- }catch(err){console.error(err);toast("Could not import that 3.0 file.");}
- e.target.value="";
-};
-function resetApp(){
- if(!confirm("This will erase all locally stored Class Timer data. Export a backup first. Continue?"))return;
- if(!confirm("Are you absolutely sure? This cannot be undone without a backup."))return;
- data=clone(DEFAULT_DATA);save();location.reload();
+function importBackup(ev){
+ const file=ev.target.files[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   let txt=reader.result;
+   let parsed;
+   if(file.name.endsWith(".js")){
+    let match=txt.match(/window\.CLASS_TIMER_DATA\s*=\s*([\s\S]*);?\s*$/);
+    if(!match)throw Error("This data.js file was not generated by Class Timer.");
+    parsed=JSON.parse(match[1]);
+   }else parsed=JSON.parse(txt);
+   if(!parsed||typeof parsed!=="object"||!parsed.bells||!parsed.profiles)throw Error("Invalid backup file.");
+   if(!confirm("Import this data and replace the current app data?"))return;
+   data={...structuredClone(defaults),...parsed};save();location.reload();
+  }catch(err){alert("Import failed: "+err.message)}
+ };
+ reader.readAsText(file);ev.target.value="";
 }
-
-/* =========================================================
-   QUICK UI INITIALIZATION
-========================================================= */
-
+function resetData(){if(confirm("This permanently clears your local Class Timer data. Export a backup first if you need one. Continue?")){localStorage.removeItem(KEY);location.reload()}}
+function renderAll(){
+ renderToday();renderSchedule();renderTasks();renderNotes();renderEvents();updateClock();
+ $("themeSelect").value=data.theme;$("accentInput").value=data.accent;
+}
+function toggleFocus(){
+ if(focusRunning){focusRemaining=Math.max(0,Math.ceil((focusEnd-Date.now())/1000));focusRunning=false;$("focusStart").textContent="Resume"}
+ else{if(focusRemaining<=0)focusRemaining=Number($("focusMinutes").value)*60;focusEnd=Date.now()+focusRemaining*1000;focusRunning=true;$("focusStart").textContent="Pause"}
+}
+function resetFocus(){focusRunning=false;focusRemaining=Math.max(1,Number($("focusMinutes").value))*60;$("focusStart").textContent="Start";renderFocus()}
+function renderFocus(){
+ if(focusRunning){focusRemaining=Math.max(0,Math.ceil((focusEnd-Date.now())/1000));if(!focusRemaining){focusRunning=false;$("focusStart").textContent="Start";$("focusStatus").textContent="Session complete.";}}
+ $("focusClock").textContent=String(Math.floor(focusRemaining/60)).padStart(2,"0")+":"+String(focusRemaining%60).padStart(2,"0");
+ if(focusRunning)$("focusStatus").textContent="Stay focused. You've got this.";
+}
 function init(){
- applyTheme();
- refreshScheduleSelects();
- $("dashDay").value=rotationForDate(isoDate(new Date()))||Object.keys(data.rotations)[0];
- $("quickNote").value=data.quickNote||"";
- renderTimer();renderDashboardExtras();renderFocus();applyWidgetLayout();
- setInterval(()=>{
-  renderTimer();
-  if(focus.running){
-   focus.remaining=focusRemaining();
-   if(focus.remaining<=0){
-    focus.running=false;focus.remaining=0;
-    $("focusStatus").textContent="SESSION COMPLETE";
-    toast("Focus timer finished.");
-   }
-   renderFocus();
-  }
- },500);
+ setTheme(data.theme);setAccent(data.accent);
+ renderAll();renderFocus();
+ setInterval(()=>{updateClock();renderFocus()},250);
 }
-(async()=>{
- await initStorage();
- init();
-})();
+init();
 </script>
 </body>
 </html>
