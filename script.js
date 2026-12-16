@@ -6,18 +6,34 @@ const defaults = {
   profile: "Joe",
   profiles: { Joe: { classes: {} } },
   bells: {
-    Regular: [
-      { name: "Period 1", start: "08:00", end: "08:45" },
-      { name: "Period 2", start: "08:49", end: "09:34" },
-      { name: "Period 3", start: "09:38", end: "10:23" },
-      { name: "Period 4", start: "10:27", end: "11:12" },
-      { name: "Lunch", start: "11:12", end: "11:42" },
-      { name: "Period 5", start: "11:46", end: "12:31" },
-      { name: "Period 6", start: "12:35", end: "13:20" },
-      { name: "Period 7", start: "13:24", end: "14:09" }
+    "Regular Day": [
+      { name: "Warning Bell", start: "08:19", end: "08:24" },
+      { name: "Block 1", start: "08:24", end: "09:31" },
+      { name: "Block 2", start: "09:36", end: "10:43" },
+      { name: "Block 3", start: "10:48", end: "11:55" },
+      { name: "Lunch", start: "12:00", end: "12:35" },
+      { name: "Block 4", start: "12:41", end: "13:48" },
+      { name: "Block 5", start: "13:53", end: "15:00" }
+    ],
+    "Partial Day": [
+      { name: "Warning Bell", start: "08:19", end: "08:24" },
+      { name: "Block 1", start: "08:24", end: "09:14" },
+      { name: "Block 2", start: "09:19", end: "10:09" },
+      { name: "Block 3", start: "10:14", end: "11:04" },
+      { name: "Block 4", start: "11:09", end: "11:59" },
+      { name: "Block 5", start: "12:04", end: "12:54" }
+    ],
+    "90 Minute Delayed Opening": [
+      { name: "Warning Bell", start: "09:49", end: "09:54" },
+      { name: "Block 1", start: "09:54", end: "10:44" },
+      { name: "Block 2", start: "10:49", end: "11:39" },
+      { name: "Block 3", start: "11:44", end: "12:34" },
+      { name: "Lunch", start: "12:39", end: "13:09" },
+      { name: "Block 4", start: "13:15", end: "14:05" },
+      { name: "Block 5", start: "14:10", end: "15:00" }
     ]
   },
-  activeBell: "Regular",
+  activeBell: "Regular Day",
   rotation: ["A", "B", "C", "D", "E", "F", "G"],
   anchorDate: new Date().toISOString().slice(0, 10),
   anchorIndex: 0,
@@ -29,6 +45,47 @@ const defaults = {
   accent: "#8b9cff"
 };
 
+const legacyRegularPeriods = [
+  { name: "Period 1", start: "08:00", end: "08:45" },
+  { name: "Period 2", start: "08:49", end: "09:34" },
+  { name: "Period 3", start: "09:38", end: "10:23" },
+  { name: "Period 4", start: "10:27", end: "11:12" },
+  { name: "Lunch", start: "11:12", end: "11:42" },
+  { name: "Period 5", start: "11:46", end: "12:31" },
+  { name: "Period 6", start: "12:35", end: "13:20" },
+  { name: "Period 7", start: "13:24", end: "14:09" }
+];
+
+function loadData() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY));
+    if (!saved) return clone(defaults);
+
+    const merged = { ...clone(defaults), ...saved };
+    merged.bells = { ...clone(defaults.bells), ...(saved.bells || {}) };
+
+    // Replace only the untouched original sample schedule; keep user-customized schedules.
+    if (Array.isArray(saved.bells?.Regular) &&
+        JSON.stringify(saved.bells.Regular) === JSON.stringify(legacyRegularPeriods)) {
+      merged.bells["Regular Day"] = clone(defaults.bells["Regular Day"]);
+      if (merged.activeBell === "Regular") merged.activeBell = "Regular Day";
+      delete merged.bells.Regular;
+    }
+
+    if (!merged.bells[merged.activeBell]) merged.activeBell = Object.keys(merged.bells)[0];
+    if (!Array.isArray(merged.rotation) || !merged.rotation.length) {
+      merged.rotation = clone(defaults.rotation);
+    }
+    if (!Number.isInteger(merged.anchorIndex) || merged.anchorIndex < 0 ||
+        merged.anchorIndex >= merged.rotation.length) merged.anchorIndex = 0;
+    if (!merged.rotationOverride || typeof merged.rotationOverride !== "object") {
+      merged.rotationOverride = {};
+    }
+    return merged;
+  } catch {
+    return clone(defaults);
+  }
+}
 function clone(obj) {
   return JSON.parse(JSON.stringify(obj));
 }
@@ -107,6 +164,41 @@ function profileClasses() {
   return data.profiles[data.profile]?.classes || {};
 }
 
+const morningClassesByDay = {
+  A: [1, 2, 3],
+  B: [4, 1, 2],
+  C: [3, 4, 1],
+  D: [2, 3, 4],
+  E: [1, 2, 3],
+  F: [4, 1, 2],
+  G: [3, 4, 7]
+};
+
+const afternoonClassesByDay = {
+  A: [5, 6],
+  B: [7, 5],
+  C: [6, 7],
+  D: [5, 6],
+  E: [7, 5],
+  F: [6, 7],
+  G: [5, 6]
+};
+
+function periodLabel(period, date = today()) {
+  const match = /^Block\s*([1-5])$/i.exec(period.name || "");
+  if (!match) return profileClasses()[period.name] || period.name;
+
+  const block = Number(match[1]);
+  const day = rotationFor(date);
+  const classNumber = block <= 3
+    ? morningClassesByDay[day]?.[block - 1]
+    : afternoonClassesByDay[day]?.[block - 4];
+
+  if (!classNumber) return period.name;
+  const classKey = `Period ${classNumber}`;
+  return profileClasses()[classKey] || classKey;
+}
+
 /* NAVIGATION */
 
 function showPage(name) {
@@ -142,6 +234,14 @@ document.querySelectorAll(".nav button").forEach(button => {
 
 /* ROTATION */
 
+function dateKey(date) {
+  return [
+    date.getFullYear(),
+    String(date.getMonth() + 1).padStart(2, "0"),
+    String(date.getDate()).padStart(2, "0")
+  ].join("-");
+}
+
 function rotationFor(date) {
   if (data.rotationOverride[date]) {
     return data.rotationOverride[date];
@@ -151,32 +251,27 @@ function rotationFor(date) {
   const end = new Date(date + "T12:00:00");
 
   if (isNaN(start.getTime()) || isNaN(end.getTime())) {
-    return data.rotation[0];
+    return data.rotation[data.anchorIndex] || data.rotation[0];
   }
 
-  let count = 0;
+  let schoolDaysFromAnchor = 0;
   const step = start <= end ? 1 : -1;
   const current = new Date(start);
 
-  while (
-    current.toISOString().slice(0, 10) !== date &&
-    Math.abs(count) < 5000
-  ) {
+  while (dateKey(current) !== date && Math.abs(schoolDaysFromAnchor) < 5000) {
     current.setDate(current.getDate() + step);
-
     if (current.getDay() !== 0 && current.getDay() !== 6) {
-      count += step;
+      schoolDaysFromAnchor += step;
     }
   }
 
-  const index =
-    ((data.anchorIndex + count) % data.rotation.length +
-      data.rotation.length) %
-    data.rotation.length;
+  const index = (
+    (data.anchorIndex + schoolDaysFromAnchor) % data.rotation.length +
+    data.rotation.length
+  ) % data.rotation.length;
 
   return data.rotation[index];
 }
-
 function setRotation(value) {
   data.rotationOverride[today()] = value;
   save();
@@ -194,9 +289,16 @@ function saveRotation() {
     return;
   }
 
+  const anchorDay = $("anchorDay").value;
+  const anchorIndex = sequence.indexOf(anchorDay);
+  if (anchorIndex < 0) {
+    alert("Choose an anchor day that appears in the rotation sequence.");
+    return;
+  }
+
   data.rotation = sequence;
   data.anchorDate = $("anchorDate").value || today();
-  data.anchorIndex = 0;
+  data.anchorIndex = anchorIndex;
 
   save();
   renderAll();
@@ -246,11 +348,10 @@ function updateClock() {
       (now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds());
 
     $("timerStatus").textContent = "CURRENT PERIOD";
-    $("currentClass").textContent =
-      profileClasses()[current.name] || current.name;
+    $("currentClass").textContent = periodLabel(current);
 
     $("nextClass").textContent = next
-      ? "Next: " + (profileClasses()[next.name] || next.name) +
+      ? "Next: " + periodLabel(next) +
         " at " + fmtTime(next.start)
       : "This is your last scheduled block.";
 
@@ -274,8 +375,7 @@ function updateClock() {
     $("currentClass").textContent = "Passing time";
 
     $("nextClass").textContent =
-      (profileClasses()[next.name] || next.name) +
-      " begins at " + fmtTime(next.start);
+      periodLabel(next) + " begins at " + fmtTime(next.start);
 
     $("countdown").textContent = formatTime(remaining);
     $("timerCaption").textContent = "UNTIL NEXT PERIOD";
@@ -319,7 +419,7 @@ function renderSchedule() {
         <div class="item-main">
           <div class="item-name">
             <span class="dot"></span>
-            ${esc(profileClasses()[p.name] || p.name)}
+            ${esc(periodLabel(p))}
           </div>
           <div class="item-sub">
             ${fmtTime(p.start)} – ${fmtTime(p.end)}
@@ -339,7 +439,7 @@ function renderToday() {
     <div class="item">
       <div class="item-main">
         <div class="item-name">
-          ${esc(profileClasses()[p.name] || p.name)}
+          ${esc(periodLabel(p))}
         </div>
         <div class="item-sub">
           ${fmtTime(p.start)} – ${fmtTime(p.end)}
@@ -363,6 +463,9 @@ function renderToday() {
 
   $("rotationSequence").value = data.rotation.join(", ");
   $("anchorDate").value = data.anchorDate;
+  $("anchorDay").innerHTML = data.rotation
+    .map((day, index) => `<option value="${esc(day)}" ${index === data.anchorIndex ? "selected" : ""}>${esc(day)} Day</option>`)
+    .join("");
 }
 
 function setProfile(value) {
@@ -1092,6 +1195,20 @@ function init() {
 
   $("rotationSelect").addEventListener("change", e => {
     setRotation(e.target.value);
+  });
+
+  $("rotationSequence").addEventListener("input", () => {
+    const sequence = $("rotationSequence").value
+      .split(",")
+      .map(day => day.trim())
+      .filter(Boolean);
+    const selected = $("anchorDay").value;
+    $("anchorDay").innerHTML = sequence
+      .map(day => `<option value="${esc(day)}" ${day === selected ? "selected" : ""}>${esc(day)} Day</option>`)
+      .join("");
+    if (!sequence.includes(selected) && sequence.length) {
+      $("anchorDay").value = sequence[0];
+    }
   });
 
   $("taskFilter").addEventListener("change", renderTasks);
