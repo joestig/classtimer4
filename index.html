@@ -174,9 +174,10 @@ textarea{resize:vertical;min-height:100px}
    <div class="form-grid">
     <div class="field"><label>Rotation sequence (comma-separated)</label><input id="rotationSequence" placeholder="A, B, C, D, E, F, G"></div>
     <div class="field"><label>Anchor date</label><input type="date" id="anchorDate"></div>
+    <div class="field"><label>Rotation day on anchor date</label><select id="anchorDay"></select></div>
    </div>
    <button class="btn primary" onclick="saveRotation()">Save rotation settings</button>
-   <p class="muted">The anchor date represents the first day in your rotation sequence. Weekends are skipped. Add holidays and exceptions in a future update.</p>
+   <p class="muted">Choose the rotation day that occurred on the anchor date. The timer counts forward and backward through school days; weekends are skipped.</p>
   </div>
  </section>
 
